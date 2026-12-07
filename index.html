@@ -2200,18 +2200,25 @@
 
         let bots = [];
 
-        function bindDuelConnection(conn) {
+        function bindDuelConnection(conn, isHost) {
             gameState.duelConn = conn;
             const statusEl = document.getElementById('duel-status-text');
 
             conn.on('open', () => {
                 gameState.is1v1Duel = true;
+                
+                // Automatically assign opposing sides in a 1v1 Duel
+                if (isHost !== undefined) {
+                    window.selectSide(isHost ? 'DEF' : 'ATK');
+                }
+
                 if (statusEl) {
                     statusEl.textContent = 'CONNECTED! Live 1v1 WebRTC P2P Link Active. Close modal & click DEPLOY.';
                     statusEl.className = 'text-xs font-extrabold text-emerald-400';
                 }
                 if (!gameState.remoteOpponent) {
-                    const oppMesh = createArticulatedOperatorMesh(true);
+                    const isOpponentDef = isHost !== undefined ? !isHost : true;
+                    const oppMesh = createArticulatedOperatorMesh(isOpponentDef);
                     scene.add(oppMesh);
                     gameState.remoteOpponent = {
                         mesh: oppMesh,
@@ -2291,7 +2298,7 @@
                 });
 
                 peer.on('connection', conn => {
-                    bindDuelConnection(conn);
+                    bindDuelConnection(conn, true);
                 });
 
                 peer.on('error', err => {
@@ -2321,7 +2328,7 @@
                 statusEl.className = 'text-xs font-bold text-sky-300';
             }
             const conn = gameState.peer.connect(targetCode, { reliable: true });
-            bindDuelConnection(conn);
+            bindDuelConnection(conn, false);
         };
 
         // =====================================================================
@@ -3508,10 +3515,12 @@
             player.gadgetCharges = op.charges;
 
             if (gameState.playerSide === 'ATK') {
+                // Attackers spawn outside the building
                 player.pos.set(-3.0, 1.72, 19.5);
                 player.yaw = 0;
             } else {
-                player.pos.set(0.5, 5.52, -4.5);
+                // Defenders spawn inside the 1st Floor Objective
+                player.pos.set(0.5, 1.72, -4.5);
                 player.yaw = Math.PI;
             }
             player.pitch = 0;
