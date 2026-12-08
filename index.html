@@ -258,29 +258,34 @@
             </div>
         </div>
 
-        <!-- Center Crosshair, Hitmarker & Contextual Prompts -->
-        <div class="relative flex flex-col items-center justify-center">
+        <!-- Exact Viewport-Centered Crosshair & Contextual Prompts -->
+        <div id="crosshair" class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center pointer-events-none z-20 transition-opacity duration-100">
+            <div class="w-1 h-1 rounded-full bg-white shadow"></div>
+            <div id="crosshair-ticks" class="absolute inset-0 transition-opacity duration-100">
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-1.5 bg-white/85"></div>
+                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0.5 h-1.5 bg-white/85"></div>
+                <div class="absolute left-0 top-1/2 -translate-y-1/2 h-0.5 w-1.5 bg-white/85"></div>
+                <div class="absolute right-0 top-1/2 -translate-y-1/2 h-0.5 w-1.5 bg-white/85"></div>
+            </div>
+        </div>
+
+        <!-- Status Banners Above Dead-Center -->
+        <div class="fixed left-1/2 top-[34%] -translate-x-1/2 flex flex-col items-center pointer-events-none z-20">
             <!-- Troll Inverted Controls Warning -->
-            <div id="troll-status-banner" class="hidden mb-3 px-3 py-1 rounded-lg bg-fuchsia-600/90 text-white text-xs font-black uppercase tracking-wider shadow-lg">
+            <div id="troll-status-banner" class="hidden mb-2 px-3 py-1 rounded-lg bg-fuchsia-600/90 text-white text-xs font-black uppercase tracking-wider shadow-lg">
                 🤡 CONTROLS INVERTED BY ADMIN!
             </div>
 
             <!-- Pointer Lock Resume Prompt -->
-            <div id="pointer-lock-banner" onclick="requestSafePointerLock()" class="hidden pointer-events-auto cursor-pointer mb-3 px-4 py-2 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-xl">
+            <div id="pointer-lock-banner" onclick="requestSafePointerLock()" class="hidden pointer-events-auto cursor-pointer px-4 py-2 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-xl">
                 🎯 Click Screen to Lock Aim & Resume Combat
             </div>
+        </div>
 
-            <!-- Dynamic Crosshair -->
-            <div id="crosshair" class="relative w-6 h-6 flex items-center justify-center">
-                <div class="w-1 h-1 rounded-full bg-white shadow"></div>
-                <div class="absolute top-0 w-0.5 h-1.5 bg-white/80"></div>
-                <div class="absolute bottom-0 w-0.5 h-1.5 bg-white/80"></div>
-                <div class="absolute left-0 h-0.5 w-1.5 bg-white/80"></div>
-                <div class="absolute right-0 h-0.5 w-1.5 bg-white/80"></div>
-            </div>
-
+        <!-- Hitmarker & Barricade Prompts Below Dead-Center -->
+        <div class="fixed left-1/2 top-[54%] -translate-x-1/2 flex flex-col items-center pointer-events-none z-20">
             <!-- Hitmarker Feedback -->
-            <div id="hitmarker" class="hidden mt-2 px-2.5 py-0.5 rounded bg-slate-950/80 text-xs font-black uppercase tracking-wider text-rose-400">
+            <div id="hitmarker" class="hidden px-2.5 py-0.5 rounded bg-slate-950/80 text-xs font-black uppercase tracking-wider text-rose-400">
                 ✕ HIT
             </div>
 
@@ -2031,6 +2036,8 @@
                 gunRoot.add(frame, slide, barrelTip, tacLight, frontSight);
                 muzzleZ = -0.15;
                 foregripZ = 0.072;
+                weaponViewGroup.userData.adsY = -0.042;
+                weaponViewGroup.userData.adsZ = -0.22;
             } else if (isP90) {
                 const hull = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.092, 0.44), darkPolymerMat);
                 hull.position.set(0, -0.012, 0.02);
@@ -2052,6 +2059,8 @@
                 gunRoot.add(hull, topMag, ammoStack, sightBridge, optic, barrel);
                 muzzleZ = -0.30;
                 foregripZ = -0.11;
+                weaponViewGroup.userData.adsY = -0.116;
+                weaponViewGroup.userData.adsZ = -0.16;
             } else if (isShotgun) {
                 const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.068, 0.24), gunmetalMat);
                 receiver.position.set(0, -0.006, 0.04);
@@ -2070,6 +2079,8 @@
                 gunRoot.add(receiver, stock, forend, topBarrel, botBarrel, optic);
                 muzzleZ = -0.49;
                 foregripZ = -0.17;
+                weaponViewGroup.userData.adsY = -0.060;
+                weaponViewGroup.userData.adsZ = -0.22;
             } else {
                 const bodyLen = isSniper ? 0.48 : (isLMG ? 0.42 : 0.34);
                 const upperRec = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.052, bodyLen), gunmetalMat);
@@ -2146,6 +2157,8 @@
 
                 gunRoot.add(upperRec, lowerRec, stockMesh, handguard, barrel, muzzleDevice);
                 muzzleZ = barrelStartZ - barrelLen - 0.05;
+                weaponViewGroup.userData.adsY = spec.sight === 'ACOG' ? -0.072 : -0.080;
+                weaponViewGroup.userData.adsZ = spec.sight === 'ACOG' ? -0.19 : -0.22;
             }
 
             buildArticulatedFirstPersonHands(gunRoot, hasForegrip, foregripZ, isPistol, false);
@@ -4076,18 +4089,20 @@
                 weaponKickPitch = THREE.MathUtils.lerp(weaponKickPitch, 0, Math.min(1, dt * 16));
                 const swayAmt = moveVec.lengthSq() > 0.0001 ? Math.sin(performance.now() * 0.012) * 0.006 : 0;
                 const reloadDip = player.reloading ? -0.09 : 0;
+                const adsY = typeof weaponViewGroup.userData.adsY === 'number' ? weaponViewGroup.userData.adsY : -0.076;
+                const adsZ = typeof weaponViewGroup.userData.adsZ === 'number' ? weaponViewGroup.userData.adsZ : -0.22;
                 const targetGunX = player.ads ? 0.0 : 0.21;
-                const targetGunY = (player.ads ? -0.076 : -0.20 + swayAmt + reloadDip) + weaponKickBack * 0.14;
-                const targetGunZ = (player.ads ? -0.22 : -0.34) + weaponKickBack;
+                const targetGunY = (player.ads ? adsY : -0.20 + swayAmt + reloadDip) + weaponKickBack * 0.14;
+                const targetGunZ = (player.ads ? adsZ : -0.34) + weaponKickBack;
                 weaponViewGroup.position.x = THREE.MathUtils.lerp(weaponViewGroup.position.x, targetGunX, Math.min(1, dt * 18));
                 weaponViewGroup.position.y = THREE.MathUtils.lerp(weaponViewGroup.position.y, targetGunY, Math.min(1, dt * 18));
                 weaponViewGroup.position.z = THREE.MathUtils.lerp(weaponViewGroup.position.z, targetGunZ, Math.min(1, dt * 22));
                 weaponViewGroup.rotation.x = weaponKickPitch + (player.reloading ? -0.28 : 0);
                 weaponViewGroup.rotation.z = THREE.MathUtils.lerp(weaponViewGroup.rotation.z, player.reloading ? 0.35 : 0, Math.min(1, dt * 14));
 
-                const crosshairEl = document.getElementById('crosshair');
-                if (crosshairEl) {
-                    crosshairEl.style.opacity = player.ads && player.activeSlot !== 3 ? '0.18' : '1';
+                const crosshairTicksEl = document.getElementById('crosshair-ticks');
+                if (crosshairTicksEl) {
+                    crosshairTicksEl.style.opacity = player.ads && player.activeSlot !== 3 ? '0' : '1';
                 }
             } else if (!player.alive) {
                 // Teammate Support Cam when eliminated
