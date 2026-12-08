@@ -82,7 +82,7 @@
                         <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30">5v5 Tactical Siege</span>
                         <span id="hub-duel-live-badge" class="hidden px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">1V1 LIVE</span>
                     </div>
-                    <p class="text-xs text-slate-400">1F & 2F Multi-Floor Combat • 1-Shot Headshots • Barricade Penetration • PeerJS 1v1</p>
+                    <p class="text-xs text-slate-400">1F & 2F Multi-Floor Combat • 1-Shot Headshots • Barricade Penetration • PeerJS 1v1 & 2v2</p>
                 </div>
             </div>
 
@@ -100,7 +100,7 @@
                 </div>
 
                 <button onclick="toggleDuelModal(true)" class="px-3 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-xs font-extrabold tracking-wide uppercase transition shadow-lg border border-indigo-400/40">
-                    ⚔️ 1v1 PeerJS Duel
+                    ⚔️ 1v1 / 2v2 Multiplayer
                 </button>
 
                 <button onclick="toggleSettingsModal(true)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold tracking-wide uppercase transition border border-slate-600/60">
@@ -263,229 +263,127 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- IN-MATCH TACTICAL HUD                                                 -->
+    <!-- 1V1 & 2V2 REAL-PLAYER PEERJS MULTIPLAYER LOBBY MODAL                  -->
     <!-- ===================================================================== -->
-    <div id="match-hud" class="hidden fixed inset-0 pointer-events-none z-10 flex flex-col justify-between p-4">
-        <!-- Top Scoreboard & Alive Counters -->
-        <div class="flex items-start justify-between gap-2">
-            <!-- Left: Operator Emblem, Room Callout, HP & Lean Badge -->
-            <div class="glass-panel rounded-xl px-3 py-2 flex items-center gap-3">
-                <div id="hud-op-portrait" class="w-9 h-9 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center shrink-0"></div>
+    <div id="duel-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4">
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scroll shadow-2xl border border-indigo-500/40 space-y-4">
+            <div class="flex items-center justify-between">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span id="hud-op-name" class="text-xs font-black uppercase tracking-wider text-white">SLEDGE</span>
-                        <span id="hud-lean-badge" class="hidden px-1.5 py-0.5 rounded bg-sky-500/25 border border-sky-400/50 text-[9px] font-black text-sky-300">LEAN</span>
+                        <h3 class="text-lg font-black uppercase text-white">⚔️ 1v1 & 2v2 PeerJS Tactical Lobby</h3>
+                        <span id="duel-mode-pill" class="px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-[10px] font-black uppercase text-indigo-300">1V1 DUEL</span>
                     </div>
-                    <div id="hud-floor-indicator" class="text-[10px] font-extrabold text-sky-300">1F MAIN LOBBY</div>
-                </div>
-                <div class="h-8 w-px bg-slate-700"></div>
-                <div>
-                    <div class="flex items-center justify-between text-[9px] font-extrabold uppercase text-slate-400">
-                        <span>ARMOR / HP</span>
-                        <span id="hud-map-badge" class="text-amber-300">OREGON</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span id="hud-hp-val" class="mono text-lg font-black text-emerald-400">100</span>
-                        <div class="w-24 h-2.5 bg-slate-950 border border-slate-700 rounded-sm overflow-hidden p-0.5">
-                            <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-150" style="width: 100%;"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Center: Round Score & Alive Operators -->
-            <div class="glass-panel rounded-xl px-4 py-2 flex items-center gap-4">
-                <div class="text-center">
-                    <div class="text-[10px] font-extrabold text-amber-400">ATK</div>
-                    <div id="hud-atk-alive" class="mono text-sm font-black text-white">5</div>
-                </div>
-                <div class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-black">
-                    <span id="hud-score-atk" class="text-amber-400">0</span>
-                    <span class="text-slate-500 mx-1">VS</span>
-                    <span id="hud-score-def" class="text-sky-400">0</span>
-                </div>
-                <div class="text-center">
-                    <div class="text-[10px] font-extrabold text-sky-400">DEF</div>
-                    <div id="hud-def-alive" class="mono text-sm font-black text-white">5</div>
-                </div>
-            </div>
-
-            <!-- Right: Killfeed & Quick Menu -->
-            <div class="flex flex-col items-end gap-2">
-                <div class="pointer-events-auto flex items-center gap-2">
-                    <button onclick="returnToHub()" class="px-2.5 py-1 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[10px] font-extrabold text-slate-300 uppercase">
-                        Hub [ESC]
-                    </button>
-                </div>
-                <div id="killfeed" class="flex flex-col items-end gap-1 max-w-xs"></div>
-            </div>
-        </div>
-
-        <!-- Exact Viewport-Centered Crosshair -->
-        <div id="crosshair" class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center pointer-events-none z-20 transition-opacity duration-100">
-            <div class="w-1 h-1 rounded-full bg-white shadow"></div>
-            <div id="crosshair-ticks" class="absolute inset-0 transition-opacity duration-100">
-                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-1.5 bg-white/85"></div>
-                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0.5 h-1.5 bg-white/85"></div>
-                <div class="absolute left-0 top-1/2 -translate-y-1/2 h-0.5 w-1.5 bg-white/85"></div>
-                <div class="absolute right-0 top-1/2 -translate-y-1/2 h-0.5 w-1.5 bg-white/85"></div>
-            </div>
-        </div>
-
-        <!-- Status Banners Above Dead-Center -->
-        <div class="fixed left-1/2 top-[34%] -translate-x-1/2 flex flex-col items-center pointer-events-none z-20">
-            <div id="troll-status-banner" class="hidden mb-2 px-3 py-1 rounded-lg bg-fuchsia-600/90 text-white text-xs font-black uppercase tracking-wider shadow-lg">
-                🤡 CONTROLS INVERTED BY ADMIN!
-            </div>
-
-            <div id="pointer-lock-banner" onclick="requestSafePointerLock()" class="hidden pointer-events-auto cursor-pointer px-4 py-2 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-xl">
-                🎯 Click Screen to Lock Aim & Resume Combat
-            </div>
-        </div>
-
-        <!-- Hitmarker & Barricade Prompts Below Dead-Center -->
-        <div class="fixed left-1/2 top-[54%] -translate-x-1/2 flex flex-col items-center pointer-events-none z-20">
-            <div id="hitmarker" class="hidden px-2.5 py-0.5 rounded bg-slate-950/80 text-xs font-black uppercase tracking-wider text-rose-400">
-                ✕ HIT
-            </div>
-            <div id="interaction-prompt" class="hidden mt-2 px-3 py-1 rounded-lg bg-slate-900/90 border border-amber-400/50 text-xs font-extrabold text-amber-300"></div>
-        </div>
-
-        <!-- Bottom Bar: Radar, Gadget Status & Weapon / Ammo Loadout -->
-        <div class="flex items-end justify-between gap-3">
-            <!-- Left: Tactical Radar & Gadget Charge -->
-            <div class="flex flex-col gap-2">
-                <div class="glass-panel rounded-xl p-2 flex flex-col items-center">
-                    <div class="w-full flex items-center justify-between text-[9px] font-black uppercase tracking-wider text-slate-400 px-1 mb-1">
-                        <span>TACTICAL RADAR</span>
-                        <span id="radar-floor-tag" class="text-sky-300">1F</span>
-                    </div>
-                    <canvas id="tactical-radar" width="124" height="106" class="rounded-lg bg-slate-950/90 border border-slate-700/70"></canvas>
-                </div>
-                <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
-                    <span id="hud-gadget-name" class="text-[10px] font-extrabold text-amber-300 truncate max-w-[140px]">Caber Hammer</span>
-                    <span id="hud-gadget-charges" class="mono text-[10px] font-black text-sky-300">[G] 4</span>
-                </div>
-            </div>
-
-            <!-- Right: Active Weapon Blueprint & Ammo -->
-            <div class="glass-panel rounded-xl px-4 py-2.5 flex items-center gap-4">
-                <div class="flex flex-col gap-1">
-                    <div class="flex items-center gap-1.5 text-[10px] font-extrabold">
-                        <span id="slot-badge-1" class="px-2 py-0.5 rounded bg-sky-500 text-slate-950">[1] PRI</span>
-                        <span id="slot-badge-2" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">[2] SEC</span>
-                        <span id="slot-badge-3" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">[3] KNIFE</span>
-                    </div>
-                    <div id="hud-weapon-svg" class="h-8 w-36 rounded-lg bg-slate-950/90 border border-slate-800 px-2 flex items-center justify-center tactical-grid-bg"></div>
-                </div>
-                <div class="h-11 w-px bg-slate-700"></div>
-                <div class="text-right min-w-[96px]">
-                    <div class="flex items-center justify-end gap-1.5">
-                        <span id="hud-weapon-sight" class="px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700 mono text-[9px] font-bold text-amber-300">ACOG</span>
-                        <span id="hud-weapon-name" class="text-xs font-black uppercase text-sky-300">L85A2</span>
-                    </div>
-                    <div class="mono text-xl font-black text-white leading-tight mt-0.5">
-                        <span id="hud-ammo-mag">30</span>
-                        <span class="text-xs text-slate-400">/ <span id="hud-ammo-res">150</span></span>
-                    </div>
-                    <div class="mt-1 h-1.5 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                        <div id="hud-ammo-bar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-100" style="width: 100%;"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- TEAMMATE SPECTATE / SUPPORT CAM BAR (SHOWN WHEN ELIMINATED)           -->
-    <!-- ===================================================================== -->
-    <div id="death-screen" class="hidden fixed inset-x-0 bottom-6 z-20 flex flex-col items-center pointer-events-none px-4">
-        <div class="pointer-events-auto glass-panel rounded-2xl px-5 py-3.5 shadow-2xl border border-rose-500/40 flex flex-wrap items-center justify-center gap-4">
-            <div>
-                <div class="text-[10px] font-black uppercase tracking-widest text-rose-400">OPERATOR ELIMINATED</div>
-                <div id="death-killer-text" class="text-xs font-bold text-slate-200">Eliminated in action</div>
-            </div>
-            <div class="h-8 w-px bg-slate-700"></div>
-            <div class="flex items-center gap-2">
-                <button onclick="cycleSpectateTarget(-1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-black text-white border border-slate-600">◀ [A]</button>
-                <div class="text-center min-w-[140px]">
-                    <div class="text-[10px] font-bold uppercase text-sky-300">SUPPORT CAM</div>
-                    <div id="spectate-target-name" class="text-xs font-black text-white">Allied Operator</div>
-                </div>
-                <button onclick="cycleSpectateTarget(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-black text-white border border-slate-600">[D] ▶</button>
-            </div>
-            <button onclick="toggleSpectatePerspective()" id="btn-spectate-mode" class="px-3 py-1.5 rounded-lg bg-sky-600/80 hover:bg-sky-500 text-xs font-extrabold text-white">
-                Cam: 3rd Person [V]
-            </button>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- ROUND VICTORY / DEFEAT SUMMARY MODAL                                  -->
-    <!-- ===================================================================== -->
-    <div id="round-end-screen" class="hidden fixed inset-0 z-30 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-        <div class="glass-panel rounded-2xl p-6 max-w-md w-full text-center shadow-2xl border border-slate-700">
-            <div id="round-end-badge" class="inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-2">
-                ROUND COMPLETE
-            </div>
-            <h2 id="round-end-title" class="text-3xl font-black uppercase tracking-wide text-white">ROUND VICTORY</h2>
-            <p id="round-end-reason" class="text-xs text-slate-300 mt-1.5">All hostile operators eliminated.</p>
-            <div class="my-4 p-3 rounded-xl bg-slate-900/90 border border-amber-400/30 text-amber-300 text-sm font-black">
-                +<span id="round-end-renown">350</span> RENOWN EARNED
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-                <button onclick="returnToHub()" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black uppercase text-slate-200 border border-slate-600">
-                    Change Operator
-                </button>
-                <button onclick="startNextRound()" class="py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-xs font-black uppercase text-white shadow-lg">
-                    Next Round ▶
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- 1V1 REAL-PLAYER PEERJS MULTIPLAYER MODAL                              -->
-    <!-- ===================================================================== -->
-    <div id="duel-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-        <div class="glass-panel rounded-2xl p-6 max-w-lg w-full shadow-2xl border border-indigo-500/40">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h3 class="text-lg font-black uppercase text-white">⚔️ 1v1 PeerJS WebRTC Duel</h3>
-                    <p class="text-xs text-slate-400">Direct peer-to-peer real-player combat (1 spawns outside ATK, 1 spawns 1F DEF)</p>
+                    <p class="text-xs text-slate-400">Host or join a direct P2P lobby for 1v1 Duels or 2v2 Wingman matches</p>
                 </div>
                 <button onclick="toggleDuelModal(false)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-black">✕</button>
             </div>
 
-            <div class="space-y-4">
-                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700">
-                    <div class="text-[11px] font-extrabold uppercase text-indigo-300 mb-1.5">Your Host Room Code</div>
+            <!-- Room Connection Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700">
+                    <div class="text-[10px] font-extrabold uppercase text-indigo-300 mb-1.5">Your Host Room Code</div>
                     <div class="flex items-center gap-2">
-                        <input id="duel-my-code" type="text" readonly value="Initializing PeerJS..." class="mono flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-emerald-300">
-                        <button onclick="copyDuelRoomCode()" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">Copy</button>
+                        <input id="duel-my-code" type="text" readonly value="Initializing PeerJS..." class="mono flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-300">
+                        <button onclick="copyDuelRoomCode()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shrink-0">Copy</button>
                     </div>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700">
-                    <div class="text-[11px] font-extrabold uppercase text-sky-300 mb-1.5">Join Friend's Room Code</div>
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700">
+                    <div class="text-[10px] font-extrabold uppercase text-sky-300 mb-1.5">Join Friend's Room Code</div>
                     <div class="flex items-center gap-2">
-                        <input id="duel-join-input" type="text" placeholder="Paste opponent room code..." class="mono flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
-                        <button onclick="joinDuelRoom()" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black uppercase">Connect</button>
+                        <input id="duel-join-input" type="text" placeholder="Paste room code..." class="mono flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                        <button onclick="joinDuelRoom()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black uppercase shrink-0">Connect</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Match Format Selector (1v1 vs 2v2) -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-300">1. Select Custom Gamemode</span>
+                    <button onclick="switchDuelLobbySide()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-extrabold text-amber-300 uppercase">
+                        ⇄ Switch My Side (<span id="duel-my-side-label">ATK</span>)
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btn-duel-mode-1v1" onclick="updateDuelConfig('mode', '1v1')" class="p-3 rounded-xl border-2 border-indigo-400 bg-indigo-500/20 text-left transition">
+                        <div class="text-xs font-black uppercase text-white">⚔️ 1v1 Pure Duel</div>
+                        <div class="text-[10px] text-indigo-200/80 mt-0.5">1 Attacker vs 1 Defender • Zero AI • Pure Skill</div>
+                    </button>
+                    <button id="btn-duel-mode-2v2" onclick="updateDuelConfig('mode', '2v2')" class="p-3 rounded-xl border border-slate-700 bg-slate-950/70 hover:bg-slate-800 text-left transition">
+                        <div class="text-xs font-black uppercase text-slate-200">🛡️ 2v2 Wingman</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">2v2 Squads (Up to 4 Players or AI Partners)</div>
+                    </button>
+                </div>
+
+                <!-- Match Modifiers & Rules -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Weapon Rule</label>
+                        <select id="duel-opt-weapons" onchange="updateDuelConfig('weaponRule', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-indigo-400">
+                            <option value="all">Standard All Weapons</option>
+                            <option value="pistols">Pistols & Knife Only</option>
+                            <option value="snipers">Snipers & Slugs Only</option>
+                            <option value="headshots">1-Tap Headshots Only</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Series Length</label>
+                        <select id="duel-opt-rounds" onchange="updateDuelConfig('roundsToWin', Number(this.value))" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-indigo-400">
+                            <option value="3" selected>First to 3 (BO5)</option>
+                            <option value="4">First to 4 (BO7)</option>
+                            <option value="5">First to 5 (BO9)</option>
+                            <option value="0">Endless Custom</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Operator Armor / HP</label>
+                        <select id="duel-opt-hp" onchange="updateDuelConfig('startingHp', Number(this.value))" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-indigo-400">
+                            <option value="100" selected>100 HP (Standard)</option>
+                            <option value="60">60 HP (Tactical Realism)</option>
+                            <option value="200">200 HP (Heavy Armor)</option>
+                        </select>
                     </div>
                 </div>
 
-                <div id="duel-status-text" class="text-xs font-bold text-slate-400">
-                    Share your room code or paste a friend's code to start a 1v1 match.
+                <!-- Checkboxes for Side Swap & 2v2 AI Partner Fill -->
+                <div class="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold text-slate-300">
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input id="duel-opt-swap" type="checkbox" checked onchange="updateDuelConfig('swapSides', this.checked)" class="accent-indigo-500 w-3.5 h-3.5">
+                        <span>Auto-Swap ATK/DEF Each Round</span>
+                    </label>
+                    <label id="duel-opt-aifill-wrap" class="inline-flex items-center gap-2 cursor-pointer">
+                        <input id="duel-opt-aifill" type="checkbox" checked onchange="updateDuelConfig('aiFill2v2', this.checked)" class="accent-sky-400 w-3.5 h-3.5">
+                        <span>2v2 AI Wingman Fill (Auto-add AI partners for open slots)</span>
+                    </label>
                 </div>
+            </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <button id="btn-launch-1v1-together" onclick="launch1v1MatchTogether()" class="hidden px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black uppercase shadow-lg">
-                        ▶ Launch 1v1 Match Together
-                    </button>
-                    <button id="btn-disconnect-duel" onclick="disconnectDuelRoom()" class="hidden px-3 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-xs font-extrabold text-white">
-                        Disconnect 1v1
+            <!-- Live Lobby Team Roster Preview -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30">
+                    <div class="text-[10px] font-black uppercase tracking-wider text-amber-300 mb-1.5">⚔️ Team Attackers</div>
+                    <div id="duel-roster-atk" class="space-y-1 text-xs text-slate-200"></div>
+                </div>
+                <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/30">
+                    <div class="text-[10px] font-black uppercase tracking-wider text-sky-300 mb-1.5">🛡️ Team Defenders</div>
+                    <div id="duel-roster-def" class="space-y-1 text-xs text-slate-200"></div>
+                </div>
+            </div>
+
+            <div id="duel-status-text" class="text-xs font-bold text-slate-300">
+                Share your room code or connect to a friend's code. You can also launch 2v2 Wingman solo with AI partners!
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-launch-1v1-together" onclick="launch1v1MatchTogether()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black uppercase shadow-lg">
+                        ▶ Launch Custom Match
                     </button>
                 </div>
+                <button id="btn-disconnect-duel" onclick="disconnectDuelRoom()" class="hidden px-3 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-xs font-extrabold text-white">
+                    Leave / Reset Lobby
+                </button>
             </div>
         </div>
     </div>
@@ -710,6 +608,157 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- IN-GAME TACTICAL MATCH HUD, SPECTATE OVERLAY & ROUND END SCREEN       -->
+    <!-- ===================================================================== -->
+    <div id="match-hud" class="hidden fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-3 sm:p-5">
+        <!-- Top HUD Row: Radar, Match Scoreboard & Killfeed -->
+        <div class="flex items-start justify-between gap-3">
+            <!-- Top-Left: Live Tactical Floor Radar & Room Callout -->
+            <div class="glass-panel rounded-2xl p-2.5 flex items-center gap-3 shadow-xl">
+                <div class="relative w-24 h-24 rounded-xl bg-slate-950/90 border border-slate-700/80 overflow-hidden shrink-0">
+                    <canvas id="tactical-radar" width="96" height="96" class="w-full h-full block"></canvas>
+                    <span id="radar-floor-tag" class="absolute top-1 left-1.5 px-1.5 py-0.2 rounded bg-slate-900/90 text-[9px] font-black text-sky-300 border border-slate-700">1F</span>
+                </div>
+                <div class="pr-2 space-y-1">
+                    <div class="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider">
+                        <span id="hud-map-badge" class="text-amber-300 font-black">OREGON</span>
+                        <span id="hud-lean-badge" class="hidden px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">LEAN</span>
+                    </div>
+                    <div id="hud-floor-indicator" class="text-xs font-extrabold text-white">1F MAIN LOBBY</div>
+                    <div class="text-[10px] text-slate-400">Admin Console: <span class="mono text-amber-300 font-bold">[1]+[2]</span></div>
+                </div>
+            </div>
+
+            <!-- Top-Center: Alive Counters & Round Score -->
+            <div class="flex flex-col items-center gap-1.5">
+                <div class="glass-panel rounded-2xl px-4 py-2 flex items-center gap-4 shadow-xl">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-black uppercase text-amber-400">ATK</span>
+                        <span id="hud-atk-alive" class="mono text-base font-black text-white">5</span>
+                        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 mono text-xs font-black" id="hud-score-atk">0</span>
+                    </div>
+                    <span class="text-slate-600 font-black">VS</span>
+                    <div class="flex items-center gap-2">
+                        <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 mono text-xs font-black" id="hud-score-def">0</span>
+                        <span id="hud-def-alive" class="mono text-base font-black text-white">5</span>
+                        <span class="text-[10px] font-black uppercase text-sky-400">DEF</span>
+                    </div>
+                </div>
+
+                <!-- Pointer Lock & Troll Status Banners -->
+                <button id="pointer-lock-banner" onclick="window.requestSafePointerLock()" class="hidden pointer-events-auto px-3.5 py-1.5 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 text-xs font-black uppercase tracking-wider shadow-lg transition">
+                    🖱️ Click Screen to Lock Aim
+                </button>
+                <div id="troll-status-banner" class="hidden px-3 py-1 rounded-xl bg-fuchsia-600/90 text-white text-[11px] font-black uppercase tracking-wider shadow-lg">
+                    🔄 CONTROLS INVERTED!
+                </div>
+            </div>
+
+            <!-- Top-Right: Tactical Killfeed & Return to Hub -->
+            <div class="flex flex-col items-end gap-2">
+                <button onclick="window.returnToHub()" class="pointer-events-auto px-3 py-1.5 rounded-xl glass-panel hover:bg-slate-800 text-[11px] font-extrabold text-slate-300 border border-slate-700 shadow">
+                    ☰ Tactical Hub
+                </button>
+                <div id="killfeed" class="flex flex-col items-end gap-1 max-w-xs"></div>
+            </div>
+        </div>
+
+        <!-- Center Reticle, Hitmarker & Interaction Prompt -->
+        <div class="relative flex flex-col items-center justify-center">
+            <div class="w-1.5 h-1.5 rounded-full bg-white/90 shadow-[0_0_6px_rgba(0,0,0,0.9)]"></div>
+            <div id="hitmarker" class="hidden mt-2 px-2.5 py-0.5 rounded bg-slate-950/85 text-xs font-black uppercase tracking-wider text-amber-300">
+                ✕ HIT
+            </div>
+            <div id="interaction-prompt" class="hidden mt-4 px-3.5 py-1.5 rounded-xl bg-slate-950/90 border border-amber-400/50 text-xs font-extrabold text-amber-200 shadow-lg"></div>
+        </div>
+
+        <!-- Bottom HUD Row: Operator Health/Gadget & Weapon Telemetry -->
+        <div class="flex items-end justify-between gap-3">
+            <!-- Bottom-Left: Operator Portrait, HP Bar & Gadget -->
+            <div class="glass-panel rounded-2xl p-3 flex items-center gap-3 shadow-xl min-w-[230px]">
+                <div id="hud-op-portrait" class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-700 overflow-hidden shrink-0"></div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="hud-op-name" class="text-xs font-black uppercase text-white truncate">SLEDGE</span>
+                        <span id="hud-hp-val" class="mono text-lg font-black text-emerald-300">100</span>
+                    </div>
+                    <div class="mt-1 h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700/70">
+                        <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-150" style="width: 100%;"></div>
+                    </div>
+                    <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-slate-300">
+                        <span id="hud-gadget-name" class="truncate text-amber-300">Breaching Hammer</span>
+                        <span id="hud-gadget-charges" class="mono ml-2 px-1.5 py-0.2 rounded bg-slate-800 text-amber-200 shrink-0">[G] 4</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom-Right: Weapon Slots, Blueprint & Ammo Counter -->
+            <div class="glass-panel rounded-2xl p-3 shadow-xl min-w-[240px]">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <div class="flex items-center gap-1 text-[10px] font-extrabold">
+                        <span id="slot-badge-1" class="px-2 py-0.5 rounded bg-sky-500 text-slate-950 font-black">1</span>
+                        <span id="slot-badge-2" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">2</span>
+                        <span id="slot-badge-3" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">3</span>
+                    </div>
+                    <span id="hud-weapon-sight" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 mono text-[9px] font-bold text-sky-300">ACOG</span>
+                </div>
+
+                <div id="hud-weapon-svg" class="h-9 rounded-lg bg-slate-950/85 border border-slate-800 px-2 flex items-center justify-center tactical-grid-bg mb-1.5"></div>
+
+                <div class="flex items-baseline justify-between">
+                    <span id="hud-weapon-name" class="text-xs font-black uppercase text-slate-200 truncate">L85A2</span>
+                    <div class="mono">
+                        <span id="hud-ammo-mag" class="text-xl font-black text-white">30</span>
+                        <span class="text-slate-500 text-xs">/</span>
+                        <span id="hud-ammo-res" class="text-xs font-bold text-slate-400">150</span>
+                    </div>
+                </div>
+                <div class="mt-1 h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                    <div id="hud-ammo-bar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-100" style="width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operator Eliminated / Ally Spectate Banner -->
+    <div id="death-screen" class="hidden fixed inset-x-0 bottom-24 z-20 flex justify-center px-4 pointer-events-none">
+        <div class="glass-panel rounded-2xl px-5 py-3.5 border border-rose-500/50 shadow-2xl pointer-events-auto flex flex-wrap items-center gap-4">
+            <div>
+                <div class="text-[10px] font-black uppercase tracking-widest text-rose-400">Operator Down • Spectating Squad</div>
+                <div id="death-killer-text" class="text-xs font-bold text-slate-200">Eliminated by Hostile</div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="window.cycleSpectateTarget(-1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-black text-white">◀ [A]</button>
+                <span id="spectate-target-name" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-extrabold text-sky-300">Ally</span>
+                <button onclick="window.cycleSpectateTarget(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-black text-white">[D] ▶</button>
+                <button id="btn-spectate-mode" onclick="window.toggleSpectatePerspective()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">Cam: 3rd Person [V]</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Round End Summary Modal -->
+    <div id="round-end-screen" class="hidden fixed inset-0 z-30 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-2xl p-6 max-w-md w-full text-center shadow-2xl border border-slate-700 space-y-4">
+            <div id="round-end-badge" class="inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-2">
+                MISSION ACCOMPLISHED
+            </div>
+            <h2 id="round-end-title" class="text-2xl font-black uppercase tracking-wider text-white">ROUND VICTORY</h2>
+            <p id="round-end-reason" class="text-xs text-slate-300">All opposing hostiles neutralized.</p>
+            <div class="py-2.5 px-4 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs font-extrabold text-amber-300">
+                ◈ RENOWN EARNED: +<span id="round-end-renown" class="mono text-sm">350</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="window.returnToHub()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black uppercase text-slate-200 border border-slate-600">
+                    Loadout & Hub
+                </button>
+                <button onclick="window.startNextRound()" class="py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-xs font-black uppercase text-white shadow-lg">
+                    ▶ Next Round
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- SCRIPT 1: ZERO-DEPENDENCY GLOBAL UI, ADMIN PANEL & STATE CONTROLLER   -->
     <!-- ===================================================================== -->
     <script>
@@ -828,41 +877,37 @@
             unlockedOps: new Set(window.OPERATORS.filter(o => o.cost === 0).map(o => o.id)),
             atkScore: 0,
             defScore: 0,
+            duelMyWins: 0,
+            duelOppWins: 0,
             inMatch: false,
             roundEnded: false,
             is1v1Duel: false,
+            isDuelHost: false,
             peer: null,
             duelConn: null,
+            peerConns: [],
+            remotePlayers: {},
             remoteOpponent: null,
+            duelConfig: {
+                mode: '1v1',
+                weaponRule: 'all',
+                roundsToWin: 3,
+                startingHp: 100,
+                swapSides: true,
+                aiFill2v2: true
+            },
             spectateIndex: 0,
             spectateFirstPerson: false
         };
 
-        window.engineHooks = {};
-
-        window.updateAdminPanelUI = function () {
-            let activeCount = 0;
-            Object.keys(window.adminCheats).forEach(key => {
-                const on = !!window.adminCheats[key];
-                if (on) activeCount++;
-                const btn = document.getElementById('cheat-btn-' + key);
-                if (btn) {
-                    btn.className = on
-                        ? 'p-3 rounded-xl bg-amber-500/25 border-2 border-amber-400 text-left shadow-lg transition'
-                        : 'p-3 rounded-xl bg-slate-900 border border-slate-700 text-left hover:border-amber-400 transition';
-                }
-            });
-            const badge = document.getElementById('admin-active-count');
-            if (badge) badge.textContent = `${activeCount} ACTIVE`;
-        };
+        window.engineHooks = window.engineHooks || {};
 
         window.toggleAdminPanel = function (forceState) {
             const panel = document.getElementById('admin-panel');
             if (!panel) return;
-            const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
-            if (shouldOpen) {
-                const gameCanvas = document.getElementById('game-canvas');
-                if (gameCanvas && document.pointerLockElement === gameCanvas) {
+            const show = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+            if (show) {
+                if (document.pointerLockElement) {
                     try { document.exitPointerLock(); } catch (e) {}
                 }
                 if (window.engineHooks.refreshAdminTargetDropdown) {
@@ -872,9 +917,151 @@
                 panel.classList.remove('hidden');
             } else {
                 panel.classList.add('hidden');
-                if (window.gameState.inMatch && !window.gameState.roundEnded && window.requestSafePointerLock) {
-                    window.requestSafePointerLock();
+                if (window.requestSafePointerLock) window.requestSafePointerLock();
+            }
+        };
+
+        window.updateAdminPanelUI = function () {
+            let activeCount = 0;
+            Object.keys(window.adminCheats).forEach(key => {
+                const active = !!window.adminCheats[key];
+                if (active) activeCount++;
+                const btn = document.getElementById('cheat-btn-' + key);
+                if (btn) {
+                    btn.className = active
+                        ? 'p-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-left shadow-lg transition'
+                        : 'p-3 rounded-xl bg-slate-900 border border-slate-700 text-left hover:border-amber-400 transition';
                 }
+            });
+            const badge = document.getElementById('admin-active-count');
+            if (badge) badge.textContent = `${activeCount} ACTIVE`;
+        };
+
+        window.toggleDuelModal = function (show) {
+            const el = document.getElementById('duel-modal');
+            if (!el) return;
+            if (show) {
+                window.renderDuelLobbyUI();
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        };
+
+        window.updateDuelConfig = function (key, value) {
+            window.gameState.duelConfig[key] = value;
+            if (key === 'mode' && value === '2v2' && !window.gameState.duelConn && window.gameState.peerConns.length === 0) {
+                window.gameState.is1v1Duel = true;
+                window.gameState.isDuelHost = true;
+            }
+            if (window.engineHooks.syncDuelConfigToPeers) {
+                window.engineHooks.syncDuelConfigToPeers();
+            }
+            window.renderDuelLobbyUI();
+            window.updateHubUI();
+        };
+
+        window.switchDuelLobbySide = function () {
+            const nextSide = window.gameState.playerSide === 'ATK' ? 'DEF' : 'ATK';
+            window.selectSide(nextSide);
+            if (window.engineHooks.syncHelloToPeers) {
+                window.engineHooks.syncHelloToPeers();
+            }
+            window.renderDuelLobbyUI();
+        };
+
+        window.renderDuelLobbyUI = function () {
+            const gs = window.gameState;
+            const cfg = gs.duelConfig;
+            const is2v2 = cfg.mode === '2v2';
+
+            const pill = document.getElementById('duel-mode-pill');
+            if (pill) {
+                pill.textContent = is2v2 ? '2V2 WINGMAN' : '1V1 DUEL';
+                pill.className = is2v2
+                    ? 'px-2 py-0.5 rounded bg-sky-500/25 border border-sky-400/40 text-[10px] font-black uppercase text-sky-300'
+                    : 'px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-[10px] font-black uppercase text-indigo-300';
+            }
+
+            const btn1v1 = document.getElementById('btn-duel-mode-1v1');
+            const btn2v2 = document.getElementById('btn-duel-mode-2v2');
+            if (btn1v1 && btn2v2) {
+                btn1v1.className = !is2v2
+                    ? 'p-3 rounded-xl border-2 border-indigo-400 bg-indigo-500/20 text-left transition'
+                    : 'p-3 rounded-xl border border-slate-700 bg-slate-950/70 hover:bg-slate-800 text-left transition';
+                btn2v2.className = is2v2
+                    ? 'p-3 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-left transition'
+                    : 'p-3 rounded-xl border border-slate-700 bg-slate-950/70 hover:bg-slate-800 text-left transition';
+            }
+
+            const wSel = document.getElementById('duel-opt-weapons');
+            const rSel = document.getElementById('duel-opt-rounds');
+            const hSel = document.getElementById('duel-opt-hp');
+            const sChk = document.getElementById('duel-opt-swap');
+            const aChk = document.getElementById('duel-opt-aifill');
+            const aWrap = document.getElementById('duel-opt-aifill-wrap');
+            if (wSel) wSel.value = cfg.weaponRule;
+            if (rSel) rSel.value = String(cfg.roundsToWin);
+            if (hSel) hSel.value = String(cfg.startingHp);
+            if (sChk) sChk.checked = !!cfg.swapSides;
+            if (aChk) aChk.checked = !!cfg.aiFill2v2;
+            if (aWrap) aWrap.classList.toggle('opacity-40', !is2v2);
+
+            const sideLbl = document.getElementById('duel-my-side-label');
+            if (sideLbl) sideLbl.textContent = gs.playerSide;
+
+            // Build Team ATK & DEF Roster Slots
+            const maxPerSide = is2v2 ? 2 : 1;
+            const atkEntries = [];
+            const defEntries = [];
+            const myOp = window.OPERATORS.find(o => o.id === gs.selectedOpId) || window.OPERATORS[0];
+
+            if (gs.playerSide === 'ATK') atkEntries.push({ label: `You (${myOp.name})`, type: 'HUMAN' });
+            else defEntries.push({ label: `You (${myOp.name})`, type: 'HUMAN' });
+
+            Object.values(gs.remotePlayers).forEach(rp => {
+                const entry = { label: `${rp.name || 'Player'}`, type: 'PEER' };
+                if (rp.side === 'DEF') defEntries.push(entry);
+                else atkEntries.push(entry);
+            });
+
+            while (atkEntries.length < maxPerSide) {
+                atkEntries.push(is2v2 && cfg.aiFill2v2
+                    ? { label: 'AI Wingman (Auto-Fill)', type: 'AI' }
+                    : { label: 'Open Player Slot', type: 'OPEN' });
+            }
+            while (defEntries.length < maxPerSide) {
+                defEntries.push(is2v2 && cfg.aiFill2v2
+                    ? { label: 'AI Wingman (Auto-Fill)', type: 'AI' }
+                    : { label: 'Open Player Slot', type: 'OPEN' });
+            }
+
+            const renderSlotList = (list) => list.map((item, idx) => {
+                const badge = item.type === 'HUMAN'
+                    ? '<span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black">YOU</span>'
+                    : item.type === 'PEER'
+                        ? '<span class="px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-black">P2P</span>'
+                        : item.type === 'AI'
+                            ? '<span class="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 text-[9px] font-black">BOT</span>'
+                            : '<span class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 text-[9px] font-black">OPEN</span>';
+                return `<div class="flex items-center justify-between px-2 py-1 rounded bg-slate-950/70 border border-slate-800">
+                    <span class="truncate font-bold">${idx + 1}. ${item.label}</span>
+                    ${badge}
+                </div>`;
+            }).join('');
+
+            const atkBox = document.getElementById('duel-roster-atk');
+            const defBox = document.getElementById('duel-roster-def');
+            if (atkBox) atkBox.innerHTML = renderSlotList(atkEntries);
+            if (defBox) defBox.innerHTML = renderSlotList(defEntries);
+
+            const launchBtn = document.getElementById('btn-launch-1v1-together');
+            if (launchBtn) {
+                launchBtn.textContent = is2v2 ? '▶ Launch 2v2 Wingman Match' : '▶ Launch 1v1 Duel Match';
+            }
+            const discBtn = document.getElementById('btn-disconnect-duel');
+            if (discBtn) {
+                discBtn.classList.toggle('hidden', !gs.is1v1Duel && gs.peerConns.length === 0 && !gs.duelConn);
             }
         };
 
@@ -913,13 +1100,6 @@
                 window.engineHooks.applyEnemyESPHighlights();
             }
             window.updateAdminPanelUI();
-        };
-
-        window.toggleDuelModal = function (show) {
-            const el = document.getElementById('duel-modal');
-            if (!el) return;
-            if (show) el.classList.remove('hidden');
-            else el.classList.add('hidden');
         };
 
         window.toggleSettingsModal = function (show) {
@@ -1092,14 +1272,9 @@
             if (defScoreEl) defScoreEl.textContent = String(gs.defScore);
 
             const duelBadge = document.getElementById('hub-duel-live-badge');
-            if (duelBadge) duelBadge.classList.toggle('hidden', !gs.is1v1Duel);
-
-            const mapEnvTag = document.getElementById('hub-map-env-tag');
-            if (mapEnvTag) {
-                mapEnvTag.textContent = gs.selectedMap === 'oregon' ? 'DAYBREAK • RURAL' : 'MIDNIGHT • NEON';
-                mapEnvTag.className = gs.selectedMap === 'oregon'
-                    ? 'px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-[9px] font-black uppercase text-amber-300'
-                    : 'px-2 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/30 text-[9px] font-black uppercase text-fuchsia-300';
+            if (duelBadge) {
+                duelBadge.classList.toggle('hidden', !gs.is1v1Duel);
+                duelBadge.textContent = gs.duelConfig.mode === '2v2' ? '2V2 LIVE' : '1V1 LIVE';
             }
 
             const btnOregon = document.getElementById('btn-map-oregon');
@@ -1228,7 +1403,7 @@
                         unlockBtn.classList.add('hidden');
                         deployBtn.classList.remove('opacity-50');
                         deployBtn.textContent = gs.is1v1Duel
-                            ? `⚔️ Deploy 1v1 Duel (${selOp.name})`
+                            ? (gs.duelConfig.mode === '2v2' ? `🛡️ Deploy 2v2 (${selOp.name})` : `⚔️ Deploy 1v1 (${selOp.name})`)
                             : `▶ Deploy Into Match (${selOp.name})`;
                     }
                 }
@@ -3008,7 +3183,30 @@
                 }
             }
 
-            const endPoint = origin.clone().addScaledVector(fwd, bestBot ? bestBotDist : wallStopDist);
+            // Check All Connected Remote Peer Players (1v1 or 2v2)
+            let bestRemotePeer = null;
+            let bestRemoteDist = bestBotDist;
+            let remoteHeadshot = false;
+            if (window.gameState.is1v1Duel) {
+                Object.values(window.gameState.remotePlayers).forEach(rp => {
+                    if (!rp.alive || rp.side === window.gameState.playerSide) return;
+                    const oppBox = {
+                        minX: rp.pos.x - 0.35, maxX: rp.pos.x + 0.35,
+                        minY: rp.pos.y, maxY: rp.pos.y + 1.75,
+                        minZ: rp.pos.z - 0.35, maxZ: rp.pos.z + 0.35
+                    };
+                    const hitOppT = rayIntersectsBox(origin, fwd, oppBox, bestRemoteDist);
+                    if (hitOppT !== null) {
+                        bestRemoteDist = hitOppT;
+                        bestRemotePeer = rp;
+                        const hitY = origin.y + fwd.y * hitOppT;
+                        remoteHeadshot = hitY >= rp.pos.y + 1.40 || adminCheats.oneShotKill;
+                    }
+                });
+            }
+
+            const finalHitDist = bestRemotePeer ? bestRemoteDist : (bestBot ? bestBotDist : wallStopDist);
+            const endPoint = origin.clone().addScaledVector(fwd, finalHitDist);
             const muzzleWorld = new THREE.Vector3();
             weaponViewGroup.getWorldPosition(muzzleWorld);
             createTracerBeam(muzzleWorld, endPoint, window.gameState.playerSide === 'ATK' ? 0xfef08a : 0x38bdf8, 0.015);
@@ -3018,25 +3216,39 @@
                 end: { x: endPoint.x, y: endPoint.y, z: endPoint.z }
             });
 
-            if (bestBot) {
-                const lethal = isHeadshot || adminCheats.oneShotKill;
-                const finalDmg = lethal ? 999 : spec.dmg;
-                damageBot(bestBot, finalDmg, isHeadshot ? `${spec.name} HS` : spec.name);
-                showHitmarker(lethal || bestBot.hp <= 0);
-            } else if (window.gameState.is1v1Duel && window.gameState.remoteOpponent && window.gameState.remoteOpponent.alive) {
-                const ro = window.gameState.remoteOpponent;
-                const oppBox = {
-                    minX: ro.pos.x - 0.35, maxX: ro.pos.x + 0.35,
-                    minY: ro.pos.y, maxY: ro.pos.y + 1.75,
-                    minZ: ro.pos.z - 0.35, maxZ: ro.pos.z + 0.35
-                };
-                const hitOppT = rayIntersectsBox(origin, fwd, oppBox, wallStopDist);
-                if (hitOppT !== null) {
-                    const hitY = origin.y + fwd.y * hitOppT;
-                    const oppHead = hitY >= ro.pos.y + 1.40 || adminCheats.oneShotKill;
-                    const dmg = oppHead ? 999 : spec.dmg;
-                    sendDuelPacket({ type: 'hit_player', dmg, headshot: oppHead, weapon: spec.name });
-                    showHitmarker(oppHead);
+            const headshotsOnlyRule = window.gameState.is1v1Duel && window.gameState.duelConfig.weaponRule === 'headshots';
+
+            if (bestRemotePeer) {
+                if (headshotsOnlyRule && !remoteHeadshot) {
+                    addKillfeedEntry('RULE', 'Body shot blocked (1-Tap Headshots Only)', 'text-amber-300');
+                } else {
+                    const dmg = remoteHeadshot ? 999 : spec.dmg;
+                    sendDuelPacket({
+                        type: 'hit_player',
+                        targetId: bestRemotePeer.id,
+                        dmg,
+                        headshot: remoteHeadshot,
+                        weapon: spec.name
+                    });
+                    showHitmarker(remoteHeadshot);
+                }
+            } else if (bestBot) {
+                if (headshotsOnlyRule && !isHeadshot) {
+                    addKillfeedEntry('RULE', 'Body shot blocked (1-Tap Headshots Only)', 'text-amber-300');
+                } else {
+                    const lethal = isHeadshot || adminCheats.oneShotKill;
+                    const finalDmg = lethal ? 999 : spec.dmg;
+                    if (window.gameState.is1v1Duel && !window.gameState.isDuelHost && window.gameState.duelConn) {
+                        sendDuelPacket({
+                            type: 'hit_bot',
+                            botId: bestBot.id,
+                            dmg: finalDmg,
+                            weapon: isHeadshot ? `${spec.name} HS` : spec.name
+                        });
+                    } else {
+                        damageBot(bestBot, finalDmg, isHeadshot ? `${spec.name} HS` : spec.name);
+                    }
+                    showHitmarker(lethal || bestBot.hp <= 0);
                 }
             }
 
@@ -3170,7 +3382,9 @@
             if (mapId === 'clubhouse') {
                 return {
                     playerAtk: new THREE.Vector3(4.5, 1.72, 17.8),
+                    playerAtk2: new THREE.Vector3(-8.5, 1.72, 17.2),
                     playerDef: new THREE.Vector3(6.5, 1.72, -6.5),
+                    playerDef2: new THREE.Vector3(2.5, 1.72, 7.2),
                     exterior: [
                         new THREE.Vector3(  4.5, 0.0,  16.8),
                         new THREE.Vector3(-10.0, 0.0,  16.2),
@@ -3191,7 +3405,9 @@
             }
             return {
                 playerAtk: new THREE.Vector3(-3.0, 1.72, 18.8),
+                playerAtk2: new THREE.Vector3(3.5, 1.72, 18.2),
                 playerDef: new THREE.Vector3(5.5, 1.72, -6.5),
+                playerDef2: new THREE.Vector3(-3.8, 1.72, -6.5),
                 exterior: [
                     new THREE.Vector3(-6.0, 0.0, 16.0),
                     new THREE.Vector3(-1.0, 0.0, 17.5),
@@ -3222,22 +3438,56 @@
 
         function spawnBotsForMatch() {
             clearAllBots();
-            if (window.gameState.is1v1Duel) return;
-
+            const gs = window.gameState;
             const playerOp = getActiveOperator();
             const atkPool = window.OPERATORS.filter(o => o.side === 'ATK' && o.id !== playerOp.id);
             const defPool = window.OPERATORS.filter(o => o.side === 'DEF' && o.id !== playerOp.id);
-            const spawns = getMapSpawns(window.gameState.selectedMap);
+            const spawns = getMapSpawns(gs.selectedMap);
+
+            if (gs.is1v1Duel) {
+                if (gs.duelConfig.mode !== '2v2' || !gs.duelConfig.aiFill2v2) return;
+                // Only Host (or solo custom 2v2 tester) spawns the 2v2 AI partners; Client receives them via PeerJS sync
+                if (!gs.isDuelHost && gs.duelConn) return;
+
+                let atkHumans = gs.playerSide === 'ATK' ? 1 : 0;
+                let defHumans = gs.playerSide === 'DEF' ? 1 : 0;
+                Object.values(gs.remotePlayers).forEach(rp => {
+                    if (rp.side === 'ATK') atkHumans++;
+                    else if (rp.side === 'DEF') defHumans++;
+                });
+
+                const atkAiNeeded = Math.max(0, 2 - atkHumans);
+                const defAiNeeded = Math.max(0, 2 - defHumans);
+                const customHp = gs.duelConfig.startingHp || 100;
+
+                for (let i = 0; i < atkAiNeeded; i++) {
+                    const op = atkPool[i % atkPool.length];
+                    const sp = (i === 0 ? spawns.playerAtk2 : spawns.exterior[0]).clone();
+                    sp.y = 0;
+                    const b = createBotEntity(op, 'ATK', sp);
+                    b.hp = customHp;
+                }
+                for (let i = 0; i < defAiNeeded; i++) {
+                    const op = defPool[i % defPool.length];
+                    const sp = (i === 0 ? spawns.playerDef2 : spawns.interior[0]).clone();
+                    sp.y = 0;
+                    const b = createBotEntity(op, 'DEF', sp);
+                    b.hp = customHp;
+                }
+                applyEnemyESPHighlights();
+                if (window.engineHooks.refreshAdminTargetDropdown) window.engineHooks.refreshAdminTargetDropdown();
+                return;
+            }
 
             let intCursor = 0;
             let extCursor = 0;
 
-            const atkCount = window.gameState.playerSide === 'ATK' ? 4 : 5;
-            const defCount = window.gameState.playerSide === 'DEF' ? 4 : 5;
+            const atkCount = gs.playerSide === 'ATK' ? 4 : 5;
+            const defCount = gs.playerSide === 'DEF' ? 4 : 5;
 
             for (let i = 0; i < atkCount; i++) {
                 const op = atkPool[i % atkPool.length];
-                const isEnemy = window.gameState.playerSide !== 'ATK';
+                const isEnemy = gs.playerSide !== 'ATK';
                 const sp = isEnemy
                     ? spawns.interior[intCursor++ % spawns.interior.length].clone()
                     : spawns.exterior[extCursor++ % spawns.exterior.length].clone();
@@ -3398,10 +3648,19 @@
             if (!window.gameState.inMatch || window.gameState.roundEnded) return;
 
             if (window.gameState.is1v1Duel) {
-                if (!player.alive) {
-                    endRound(window.gameState.playerSide === 'ATK' ? 'DEF' : 'ATK', '1v1 Duelist eliminated.');
-                } else if (window.gameState.remoteOpponent && !window.gameState.remoteOpponent.alive) {
-                    endRound(window.gameState.playerSide, '1v1 Opponent eliminated.');
+                const remoteList = Object.values(window.gameState.remotePlayers);
+                const atkAlive = (window.gameState.playerSide === 'ATK' && player.alive ? 1 : 0) +
+                    remoteList.filter(rp => rp.alive && rp.side === 'ATK').length +
+                    bots.filter(b => b.alive && b.side === 'ATK').length;
+                const defAlive = (window.gameState.playerSide === 'DEF' && player.alive ? 1 : 0) +
+                    remoteList.filter(rp => rp.alive && rp.side === 'DEF').length +
+                    bots.filter(b => b.alive && b.side === 'DEF').length;
+
+                const modeTag = window.gameState.duelConfig.mode === '2v2' ? '2v2 Wingman' : '1v1 Duel';
+                if (atkAlive === 0) {
+                    endRound('DEF', `${modeTag}: All Attackers eliminated.`);
+                } else if (defAlive === 0) {
+                    endRound('ATK', `${modeTag}: All Defenders eliminated.`);
                 }
                 return;
             }
@@ -3428,6 +3687,11 @@
             if (winningSide === 'ATK') window.gameState.atkScore++;
             else window.gameState.defScore++;
 
+            if (window.gameState.is1v1Duel) {
+                if (playerWon) window.gameState.duelMyWins++;
+                else window.gameState.duelOppWins++;
+            }
+
             const earnedRenown = playerWon ? 350 : 150;
             window.gameState.renown += earnedRenown;
 
@@ -3442,14 +3706,37 @@
             const reason = document.getElementById('round-end-reason');
             const renownEl = document.getElementById('round-end-renown');
 
-            badge.textContent = playerWon ? 'MISSION ACCOMPLISHED' : 'ROUND LOST';
+            const targetWins = window.gameState.is1v1Duel ? window.gameState.duelConfig.roundsToWin : 0;
+            const seriesOver = targetWins > 0 && (window.gameState.duelMyWins >= targetWins || window.gameState.duelOppWins >= targetWins);
+
+            if (seriesOver) {
+                const champWon = window.gameState.duelMyWins >= targetWins;
+                badge.textContent = `SERIES COMPLETE (${window.gameState.duelMyWins} - ${window.gameState.duelOppWins})`;
+                title.textContent = champWon ? '🏆 SERIES CHAMPION' : 'SERIES DEFEAT';
+                reason.textContent = `${reasonText} Final Series Score: ${window.gameState.duelMyWins} - ${window.gameState.duelOppWins}.`;
+                window.gameState.duelMyWins = 0;
+                window.gameState.duelOppWins = 0;
+            } else {
+                badge.textContent = window.gameState.is1v1Duel
+                    ? `SERIES ${window.gameState.duelMyWins} - ${window.gameState.duelOppWins}`
+                    : (playerWon ? 'MISSION ACCOMPLISHED' : 'ROUND LOST');
+                title.textContent = playerWon ? 'ROUND VICTORY' : 'ROUND DEFEAT';
+                reason.textContent = reasonText;
+            }
+
             badge.className = playerWon
                 ? 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-2'
                 : 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-rose-500/20 text-rose-300 border border-rose-400/40 mb-2';
-            title.textContent = playerWon ? 'ROUND VICTORY' : 'ROUND DEFEAT';
-            reason.textContent = reasonText;
             renownEl.textContent = String(earnedRenown);
             endScreen.classList.remove('hidden');
+
+            if (window.gameState.is1v1Duel && window.gameState.duelConfig.swapSides) {
+                const swappedSide = window.gameState.playerSide === 'ATK' ? 'DEF' : 'ATK';
+                window.selectSide(swappedSide);
+                Object.values(window.gameState.remotePlayers).forEach(rp => {
+                    rp.side = rp.side === 'ATK' ? 'DEF' : 'ATK';
+                });
+            }
 
             window.updateHubUI();
         }
@@ -3491,12 +3778,27 @@
 
             buildMapEnvironment(window.gameState.selectedMap);
 
-            const priSpec = window.WEAPON_DB[op.pri] || window.WEAPON_DB.L85A2;
-            const secSpec = window.WEAPON_DB[op.sec] || window.WEAPON_DB.P226;
+            let priWeaponId = op.pri;
+            let secWeaponId = op.sec;
+            let startHp = 100;
+
+            if (window.gameState.is1v1Duel) {
+                const cfg = window.gameState.duelConfig;
+                startHp = cfg.startingHp || 100;
+                if (cfg.weaponRule === 'pistols') {
+                    priWeaponId = op.sec;
+                    secWeaponId = op.sec;
+                } else if (cfg.weaponRule === 'snipers') {
+                    priWeaponId = op.side === 'DEF' ? 'BOSG' : 'CSRX300';
+                }
+            }
+
+            const priSpec = window.WEAPON_DB[priWeaponId] || window.WEAPON_DB.L85A2;
+            const secSpec = window.WEAPON_DB[secWeaponId] || window.WEAPON_DB.P226;
 
             player.alive = true;
-            player.maxHp = 100;
-            player.hp = 100;
+            player.maxHp = startHp;
+            player.hp = startHp;
             player.vel.set(0, 0, 0);
             player.pitch = 0;
             player.leanTarget = 0;
@@ -3507,28 +3809,31 @@
             player.triggerHeld = false;
             player.gadgetCharges = op.charges;
             player.slots = {
-                1: { weaponId: op.pri, mag: priSpec.mag, res: priSpec.res },
-                2: { weaponId: op.sec, mag: secSpec.mag, res: secSpec.res },
+                1: { weaponId: priWeaponId, mag: priSpec.mag, res: priSpec.res },
+                2: { weaponId: secWeaponId, mag: secSpec.mag, res: secSpec.res },
                 3: { weaponId: 'KNIFE', mag: 1, res: 1 }
             };
 
             const spawns = getMapSpawns(window.gameState.selectedMap);
+            const useSecondarySpawn = !window.gameState.isDuelHost && window.gameState.is1v1Duel &&
+                Object.values(window.gameState.remotePlayers).some(rp => rp.side === window.gameState.playerSide);
+
             if (window.gameState.playerSide === 'ATK') {
-                player.pos.copy(spawns.playerAtk);
+                player.pos.copy(useSecondarySpawn ? spawns.playerAtk2 : spawns.playerAtk);
                 player.yaw = 0;
             } else {
-                player.pos.copy(spawns.playerDef);
+                player.pos.copy(useSecondarySpawn ? spawns.playerDef2 : spawns.playerDef);
                 player.yaw = Math.PI;
             }
 
             window.gameState.inMatch = true;
             window.gameState.roundEnded = false;
 
-            if (window.gameState.is1v1Duel && window.gameState.remoteOpponent) {
-                window.gameState.remoteOpponent.alive = true;
-                window.gameState.remoteOpponent.hp = 100;
-                if (window.gameState.remoteOpponent.mesh) window.gameState.remoteOpponent.mesh.visible = true;
-            }
+            Object.values(window.gameState.remotePlayers).forEach(rp => {
+                rp.alive = true;
+                rp.hp = startHp;
+                if (rp.mesh) rp.mesh.visible = true;
+            });
 
             document.getElementById('hub-overlay').classList.add('hidden');
             document.getElementById('round-end-screen').classList.add('hidden');
@@ -3640,14 +3945,13 @@
             if (hpEl) hpEl.textContent = String(hpVal);
             if (hpBar) hpBar.style.width = `${Math.min(100, (hpVal / player.maxHp) * 100)}%`;
 
+            const remoteList = Object.values(window.gameState.remotePlayers);
             const atkAlive = (window.gameState.playerSide === 'ATK' && player.alive ? 1 : 0) +
-                (window.gameState.is1v1Duel
-                    ? (window.gameState.remoteOpponent && window.gameState.remoteOpponent.alive && window.gameState.playerSide !== 'ATK' ? 1 : 0)
-                    : bots.filter(b => b.alive && b.side === 'ATK').length);
+                remoteList.filter(rp => rp.alive && rp.side === 'ATK').length +
+                bots.filter(b => b.alive && b.side === 'ATK').length;
             const defAlive = (window.gameState.playerSide === 'DEF' && player.alive ? 1 : 0) +
-                (window.gameState.is1v1Duel
-                    ? (window.gameState.remoteOpponent && window.gameState.remoteOpponent.alive && window.gameState.playerSide !== 'DEF' ? 1 : 0)
-                    : bots.filter(b => b.alive && b.side === 'DEF').length);
+                remoteList.filter(rp => rp.alive && rp.side === 'DEF').length +
+                bots.filter(b => b.alive && b.side === 'DEF').length;
 
             document.getElementById('hud-atk-alive').textContent = String(atkAlive);
             document.getElementById('hud-def-alive').textContent = String(defAlive);
@@ -3820,7 +4124,7 @@
         }
 
         // =====================================================================
-        // 1V1 PEERJS MULTIPLAYER (OPPOSING SIDES: 1 OUTSIDE ATK, 1 INSIDE 1F DEF)
+        // 1V1 & 2V2 PEERJS MULTIPLAYER (UP TO 4 PLAYERS + 2V2 AI PARTNERS)
         // =====================================================================
         function initPeerJS() {
             if (!window.Peer) {
@@ -3843,6 +4147,7 @@
                 peer.on('open', id => {
                     const codeInput = document.getElementById('duel-my-code');
                     if (codeInput) codeInput.value = id;
+                    window.renderDuelLobbyUI();
                 });
 
                 peer.on('connection', conn => {
@@ -3857,8 +4162,15 @@
         }
 
         function sendDuelPacket(payload) {
-            if (window.gameState.duelConn && window.gameState.duelConn.open) {
-                try { window.gameState.duelConn.send(payload); } catch (e) {}
+            const msg = Object.assign({ senderId: window.gameState.peer ? window.gameState.peer.id : 'local' }, payload);
+            if (window.gameState.isDuelHost) {
+                window.gameState.peerConns.forEach(c => {
+                    if (c && c.open) {
+                        try { c.send(msg); } catch (e) {}
+                    }
+                });
+            } else if (window.gameState.duelConn && window.gameState.duelConn.open) {
+                try { window.gameState.duelConn.send(msg); } catch (e) {}
             }
         }
 
@@ -3866,68 +4178,158 @@
             sendDuelPacket({ type: 'map_sync', mapId });
         };
 
+        window.engineHooks.syncDuelConfigToPeers = function () {
+            sendDuelPacket({ type: 'config_sync', config: window.gameState.duelConfig });
+        };
+
+        window.engineHooks.syncHelloToPeers = function () {
+            sendDuelPacket({
+                type: 'hello',
+                name: getActiveOperator().name,
+                side: window.gameState.playerSide,
+                mapId: window.gameState.selectedMap
+            });
+        };
+
+        function ensureRemotePlayerEntity(peerId, name, side) {
+            if (!peerId) return null;
+            let rp = window.gameState.remotePlayers[peerId];
+            const isDef = side === 'DEF';
+            if (!rp) {
+                const oppMesh = createArticulatedOperatorMesh(isDef);
+                scene.add(oppMesh);
+                rp = {
+                    id: peerId,
+                    name: name || 'Player',
+                    side: side || 'DEF',
+                    alive: true,
+                    hp: 100,
+                    pos: new THREE.Vector3(isDef ? 5.5 : -3.0, 0, isDef ? -6.5 : 18.8),
+                    yaw: 0,
+                    mesh: oppMesh
+                };
+                window.gameState.remotePlayers[peerId] = rp;
+                window.gameState.remoteOpponent = rp;
+            } else {
+                if (name) rp.name = name;
+                if (side && rp.side !== side) {
+                    rp.side = side;
+                    if (rp.mesh) scene.remove(rp.mesh);
+                    rp.mesh = createArticulatedOperatorMesh(side === 'DEF');
+                    scene.add(rp.mesh);
+                }
+            }
+            return rp;
+        }
+
         function bindDuelConnection(conn, isHost) {
-            window.gameState.duelConn = conn;
+            window.gameState.isDuelHost = isHost;
+            if (isHost) {
+                window.gameState.peerConns.push(conn);
+                window.gameState.duelConn = conn;
+            } else {
+                window.gameState.duelConn = conn;
+            }
+
             const statusEl = document.getElementById('duel-status-text');
-            const launchBtn = document.getElementById('btn-launch-1v1-together');
             const discBtn = document.getElementById('btn-disconnect-duel');
 
             conn.on('open', () => {
                 window.gameState.is1v1Duel = true;
-                window.selectSide(isHost ? 'ATK' : 'DEF');
+                const totalPeers = window.gameState.peerConns.length;
 
-                if (!window.gameState.remoteOpponent) {
-                    const oppMesh = createArticulatedOperatorMesh(isHost);
-                    scene.add(oppMesh);
-                    window.gameState.remoteOpponent = {
-                        name: isHost ? '1v1 Defender' : '1v1 Attacker',
-                        alive: true,
-                        hp: 100,
-                        pos: new THREE.Vector3(isHost ? 5.5 : -3.0, 0, isHost ? -6.5 : 18.8),
-                        yaw: 0,
-                        mesh: oppMesh
-                    };
+                if (!isHost) {
+                    window.selectSide('DEF');
+                } else if (totalPeers >= 2 && window.gameState.duelConfig.mode === '1v1') {
+                    window.gameState.duelConfig.mode = '2v2';
                 }
+
+                const assignedSide = isHost ? (totalPeers % 2 === 1 ? 'DEF' : 'ATK') : 'ATK';
+                ensureRemotePlayerEntity(conn.peer, 'Friend', assignedSide);
 
                 if (statusEl) {
                     statusEl.textContent = isHost
-                        ? '✅ Opponent connected! You are ATTACKER (Outside). Click Launch 1v1 Match Together!'
-                        : '✅ Connected to Host! You are DEFENDER (Inside 1F). Launching 1v1 match...';
+                        ? `✅ ${totalPeers} player(s) connected! Configure 1v1 or 2v2 rules and click Launch Custom Match.`
+                        : '✅ Connected to Host Lobby! Waiting for Host to launch match (or click Launch Custom Match).';
                 }
-                if (launchBtn) launchBtn.classList.remove('hidden');
                 if (discBtn) discBtn.classList.remove('hidden');
 
-                sendDuelPacket({
-                    type: 'hello',
-                    name: getActiveOperator().name,
-                    mapId: window.gameState.selectedMap
-                });
+                window.engineHooks.syncHelloToPeers();
+                if (isHost) {
+                    window.engineHooks.syncDuelConfigToPeers();
+                }
+                window.renderDuelLobbyUI();
                 window.updateHubUI();
+                if (window.engineHooks.refreshAdminTargetDropdown) window.engineHooks.refreshAdminTargetDropdown();
             });
 
             conn.on('data', data => {
                 if (!data || typeof data !== 'object') return;
+                const fromId = data.senderId || conn.peer;
+
+                // Host relays real-time packets in 2v2 lobbies to all other connected peers
+                if (window.gameState.isDuelHost && ['state', 'tracer', 'barricade_update', 'hello'].includes(data.type)) {
+                    window.gameState.peerConns.forEach(otherConn => {
+                        if (otherConn !== conn && otherConn.open) {
+                            try { otherConn.send(data); } catch (e) {}
+                        }
+                    });
+                }
 
                 if (data.type === 'hello') {
-                    if (window.gameState.remoteOpponent) window.gameState.remoteOpponent.name = data.name || '1v1 Rival';
+                    ensureRemotePlayerEntity(fromId, data.name || 'Player', data.side || 'DEF');
                     if (!isHost && data.mapId && data.mapId !== window.gameState.selectedMap) {
                         window.selectMap(data.mapId);
                     }
+                    window.renderDuelLobbyUI();
+                    if (window.engineHooks.refreshAdminTargetDropdown) window.engineHooks.refreshAdminTargetDropdown();
+                } else if (data.type === 'config_sync' && data.config) {
+                    Object.assign(window.gameState.duelConfig, data.config);
+                    window.renderDuelLobbyUI();
+                    window.updateHubUI();
                 } else if (data.type === 'map_sync' && data.mapId) {
                     window.selectMap(data.mapId);
                 } else if (data.type === 'launch_1v1') {
                     window.toggleDuelModal(false);
                     window.deployIntoMatch();
-                } else if (data.type === 'state' && window.gameState.remoteOpponent) {
-                    const ro = window.gameState.remoteOpponent;
-                    ro.pos.set(data.x, data.y, data.z);
-                    ro.yaw = data.yaw || 0;
-                    ro.alive = data.alive !== false;
-                    ro.hp = typeof data.hp === 'number' ? data.hp : ro.hp;
-                    if (ro.mesh) {
-                        ro.mesh.visible = ro.alive && window.gameState.inMatch;
-                        ro.mesh.position.copy(ro.pos);
-                        ro.mesh.rotation.y = ro.yaw + Math.PI;
+                } else if (data.type === 'state') {
+                    const rp = ensureRemotePlayerEntity(fromId, data.name, data.side);
+                    if (rp) {
+                        rp.pos.set(data.x, data.y, data.z);
+                        rp.yaw = data.yaw || 0;
+                        rp.alive = data.alive !== false;
+                        rp.hp = typeof data.hp === 'number' ? data.hp : rp.hp;
+                        if (rp.mesh) {
+                            rp.mesh.visible = rp.alive && window.gameState.inMatch;
+                            rp.mesh.position.copy(rp.pos);
+                            rp.mesh.rotation.y = rp.yaw + Math.PI;
+                        }
+                    }
+                } else if (data.type === 'bot_sync' && Array.isArray(data.bots)) {
+                    data.bots.forEach(sb => {
+                        let b = bots.find(x => x.id === sb.id);
+                        if (!b && sb.alive) {
+                            const op = window.OPERATORS.find(o => o.id === sb.opId) || window.OPERATORS[0];
+                            b = createBotEntity(op, sb.side, new THREE.Vector3(sb.x, sb.y, sb.z));
+                            b.id = sb.id;
+                        }
+                        if (b) {
+                            b.alive = sb.alive;
+                            b.hp = sb.hp;
+                            b.pos.set(sb.x, sb.y, sb.z);
+                            b.yaw = sb.yaw;
+                            if (b.mesh) {
+                                b.mesh.visible = b.alive;
+                                b.mesh.position.copy(b.pos);
+                                b.mesh.rotation.y = b.yaw;
+                            }
+                        }
+                    });
+                    checkRoundEndConditions();
+                } else if (data.type === 'hit_bot' && window.gameState.isDuelHost) {
+                    const targetBot = bots.find(b => b.id === data.botId);
+                    if (targetBot) {
+                        damageBot(targetBot, data.dmg || 35, data.weapon || 'Carbine');
                     }
                 } else if (data.type === 'tracer' && data.start && data.end) {
                     createTracerBeam(
@@ -3937,7 +4339,17 @@
                         0.02
                     );
                 } else if (data.type === 'hit_player') {
-                    damagePlayer(data.dmg || 35, window.gameState.remoteOpponent ? window.gameState.remoteOpponent.name : '1v1 Rival', data.weapon || 'Carbine');
+                    const myId = window.gameState.peer ? window.gameState.peer.id : '';
+                    if (!data.targetId || data.targetId === myId) {
+                        const attacker = window.gameState.remotePlayers[fromId];
+                        damagePlayer(data.dmg || 35, attacker ? attacker.name : 'Rival', data.weapon || 'Carbine');
+                    } else if (window.gameState.isDuelHost) {
+                        window.gameState.peerConns.forEach(c => {
+                            if (c !== conn && c.open) {
+                                try { c.send(data); } catch (e) {}
+                            }
+                        });
+                    }
                 } else if (data.type === 'barricade_update') {
                     const bar = barricades[data.idx];
                     if (bar) {
@@ -3946,32 +4358,46 @@
                         updateBarricadeVisuals(bar);
                     }
                 } else if (data.type === 'admin_troll') {
-                    if (data.effect === 'yeet' || data.effect === 'combo') {
-                        player.vel.y = 18;
-                        player.grounded = false;
-                    }
-                    if (data.effect === 'flash' || data.effect === 'combo') {
-                        window.trollEffectsState.flashAlpha = 1.0;
-                    }
-                    if (data.effect === 'invert' || data.effect === 'combo') {
-                        window.trollEffectsState.invertTimer = 8.0;
-                    }
-                    if (data.effect === 'spin' || data.effect === 'combo') {
-                        player.yaw += Math.PI * 3;
+                    const myId = window.gameState.peer ? window.gameState.peer.id : '';
+                    if (!data.targetId || data.targetId === myId) {
+                        if (data.effect === 'yeet' || data.effect === 'combo') {
+                            player.vel.y = 18;
+                            player.grounded = false;
+                        }
+                        if (data.effect === 'flash' || data.effect === 'combo') {
+                            window.trollEffectsState.flashAlpha = 1.0;
+                        }
+                        if (data.effect === 'invert' || data.effect === 'combo') {
+                            window.trollEffectsState.invertTimer = 8.0;
+                        }
+                        if (data.effect === 'spin' || data.effect === 'combo') {
+                            player.yaw += Math.PI * 3;
+                        }
                     }
                 } else if (data.type === 'admin_kick') {
-                    window.returnToHub();
-                    const banner = document.getElementById('hub-banner-msg');
-                    const text = document.getElementById('hub-banner-text');
-                    if (banner && text) {
-                        text.textContent = 'You were kicked from the 1v1 lobby by the Host Admin.';
-                        banner.classList.remove('hidden');
+                    const myId = window.gameState.peer ? window.gameState.peer.id : '';
+                    if (!data.targetId || data.targetId === myId) {
+                        window.returnToHub();
+                        const banner = document.getElementById('hub-banner-msg');
+                        const text = document.getElementById('hub-banner-text');
+                        if (banner && text) {
+                            text.textContent = 'You were kicked from the lobby by the Host Admin.';
+                            banner.classList.remove('hidden');
+                        }
                     }
                 }
             });
 
             conn.on('close', () => {
-                window.disconnectDuelRoom();
+                const rp = window.gameState.remotePlayers[conn.peer];
+                if (rp && rp.mesh) scene.remove(rp.mesh);
+                delete window.gameState.remotePlayers[conn.peer];
+                window.gameState.peerConns = window.gameState.peerConns.filter(c => c !== conn);
+                if (window.gameState.peerConns.length === 0 && !isHost) {
+                    window.disconnectDuelRoom();
+                } else {
+                    window.renderDuelLobbyUI();
+                }
             });
         }
 
@@ -3981,7 +4407,7 @@
             input.select();
             try { document.execCommand('copy'); } catch (e) {}
             const statusEl = document.getElementById('duel-status-text');
-            if (statusEl) statusEl.textContent = '📋 Room code copied! Send it to your friend to connect.';
+            if (statusEl) statusEl.textContent = '📋 Room code copied! Share it for 1v1 or 2v2 Wingman.';
         };
 
         window.joinDuelRoom = function () {
@@ -3995,26 +4421,35 @@
         };
 
         window.launch1v1MatchTogether = function () {
+            window.gameState.is1v1Duel = true;
             sendDuelPacket({ type: 'launch_1v1' });
             window.toggleDuelModal(false);
             window.deployIntoMatch();
         };
 
         window.disconnectDuelRoom = function () {
+            window.gameState.peerConns.forEach(c => {
+                try { c.close(); } catch (e) {}
+            });
+            window.gameState.peerConns = [];
             if (window.gameState.duelConn) {
                 try { window.gameState.duelConn.close(); } catch (e) {}
                 window.gameState.duelConn = null;
             }
+            Object.values(window.gameState.remotePlayers).forEach(rp => {
+                if (rp.mesh) scene.remove(rp.mesh);
+            });
+            window.gameState.remotePlayers = {};
+            window.gameState.remoteOpponent = null;
             window.gameState.is1v1Duel = false;
-            if (window.gameState.remoteOpponent && window.gameState.remoteOpponent.mesh) {
-                window.gameState.remoteOpponent.mesh.visible = false;
-            }
+            window.gameState.isDuelHost = false;
+            window.gameState.duelMyWins = 0;
+            window.gameState.duelOppWins = 0;
             const statusEl = document.getElementById('duel-status-text');
-            if (statusEl) statusEl.textContent = 'Disconnected from 1v1 Duel. Reverted to 5v5 Tactical AI.';
-            const launchBtn = document.getElementById('btn-launch-1v1-together');
+            if (statusEl) statusEl.textContent = 'Left custom lobby. Reverted to standard 5v5 Tactical Siege.';
             const discBtn = document.getElementById('btn-disconnect-duel');
-            if (launchBtn) launchBtn.classList.add('hidden');
             if (discBtn) discBtn.classList.add('hidden');
+            window.renderDuelLobbyUI();
             window.updateHubUI();
         };
 
@@ -4166,13 +4601,19 @@
             if (!sel) return;
             sel.innerHTML = `
                 <option value="all_enemies">All Opposing Enemies</option>
-                <option value="peer_rival">1v1 PeerJS Rival</option>
+                <option value="peer_rival">All Connected PeerJS Players</option>
             `;
+            Object.values(window.gameState.remotePlayers).forEach(rp => {
+                const opt = document.createElement('option');
+                opt.value = `peer:${rp.id}`;
+                opt.textContent = `Player: ${rp.name} (${rp.side})`;
+                sel.appendChild(opt);
+            });
             bots.forEach(b => {
                 if (b.alive) {
                     const opt = document.createElement('option');
                     opt.value = b.id;
-                    opt.textContent = `${b.name} (${b.side})`;
+                    opt.textContent = `Bot: ${b.name} (${b.side})`;
                     sel.appendChild(opt);
                 }
             });
@@ -4182,9 +4623,10 @@
         window.adminExecuteKick = function () {
             const sel = document.getElementById('admin-troll-target');
             const val = sel ? sel.value : 'all_enemies';
-            if (val === 'peer_rival') {
-                sendDuelPacket({ type: 'admin_kick' });
-                addKillfeedEntry('ADMIN', 'Kicked 1v1 PeerJS Rival from lobby!', 'text-rose-400');
+            if (val === 'peer_rival' || val.startsWith('peer:')) {
+                const targetId = val.startsWith('peer:') ? val.slice(5) : null;
+                sendDuelPacket({ type: 'admin_kick', targetId });
+                addKillfeedEntry('ADMIN', 'Kicked PeerJS player from lobby!', 'text-rose-400');
                 return;
             }
             bots.forEach(b => {
@@ -4202,8 +4644,9 @@
             const sel = document.getElementById('admin-troll-target');
             const val = sel ? sel.value : 'all_enemies';
 
-            if (val === 'peer_rival' || val === 'all_enemies') {
-                sendDuelPacket({ type: 'admin_troll', effect });
+            if (val === 'peer_rival' || val === 'all_enemies' || val.startsWith('peer:')) {
+                const targetId = val.startsWith('peer:') ? val.slice(5) : null;
+                sendDuelPacket({ type: 'admin_troll', effect, targetId });
             }
 
             if (effect === 'tiny') {
@@ -4550,36 +4993,62 @@
                 weaponViewGroup.visible = true;
                 weaponKickBack = THREE.MathUtils.lerp(weaponKickBack, 0, Math.min(1, dt * 18));
                 weaponKickPitch = THREE.MathUtils.lerp(weaponKickPitch, 0, Math.min(1, dt * 16));
-                const swayAmt = moveVec.lengthSq() > 0.0001 ? Math.sin(performance.now() * 0.012) * 0.006 : 0;
-                const reloadDip = player.reloading ? -0.09 : 0;
-                const adsY = typeof weaponViewGroup.userData.adsY === 'number' ? weaponViewGroup.userData.adsY : -0.076;
-                const adsZ = typeof weaponViewGroup.userData.adsZ === 'number' ? weaponViewGroup.userData.adsZ : -0.22;
-                const targetGunX = player.ads ? 0.0 : 0.21;
-                const targetGunY = (player.ads ? adsY : -0.20 + swayAmt + reloadDip) + weaponKickBack * 0.14;
-                const targetGunZ = (player.ads ? adsZ : -0.34) + weaponKickBack;
-                weaponViewGroup.position.x = THREE.MathUtils.lerp(weaponViewGroup.position.x, targetGunX, Math.min(1, dt * 18));
-                weaponViewGroup.position.y = THREE.MathUtils.lerp(weaponViewGroup.position.y, targetGunY, Math.min(1, dt * 18));
-                weaponViewGroup.position.z = THREE.MathUtils.lerp(weaponViewGroup.position.z, targetGunZ, Math.min(1, dt * 22));
-                weaponViewGroup.rotation.x = weaponKickPitch + (player.reloading ? -0.28 : 0);
-                weaponViewGroup.rotation.z = THREE.MathUtils.lerp(weaponViewGroup.rotation.z, player.reloading ? 0.35 : 0, Math.min(1, dt * 14));
 
-                const crosshairTicksEl = document.getElementById('crosshair-ticks');
-                if (crosshairTicksEl) {
-                    crosshairTicksEl.style.opacity = player.ads && player.activeSlot !== 3 ? '0' : '1';
-                }
-            } else if (!player.alive) {
+                const targetX = player.ads ? 0.0 : 0.21;
+                const targetY = player.ads ? (weaponViewGroup.userData.adsY || -0.076) : -0.20;
+                const targetZ = (player.ads ? (weaponViewGroup.userData.adsZ || -0.22) : -0.34) + weaponKickBack;
+                weaponViewGroup.position.x = THREE.MathUtils.lerp(weaponViewGroup.position.x, targetX, Math.min(1, dt * 18));
+                weaponViewGroup.position.y = THREE.MathUtils.lerp(weaponViewGroup.position.y, targetY, Math.min(1, dt * 18));
+                weaponViewGroup.position.z = THREE.MathUtils.lerp(weaponViewGroup.position.z, targetZ, Math.min(1, dt * 22));
+                weaponViewGroup.rotation.x = weaponKickPitch;
+            } else if (!player.alive && !window.gameState.roundEnded) {
+                weaponViewGroup.visible = false;
                 const allies = getLivingTeammates();
                 if (allies.length > 0) {
                     const idx = ((window.gameState.spectateIndex % allies.length) + allies.length) % allies.length;
                     const ally = allies[idx];
                     if (window.gameState.spectateFirstPerson) {
                         camera.position.set(ally.pos.x, ally.pos.y + 1.62, ally.pos.z);
-                        camera.rotation.set(0, ally.yaw + Math.PI, 0, 'YXZ');
+                        camera.quaternion.setFromEuler(new THREE.Euler(0, ally.yaw + Math.PI, 0, 'YXZ'));
                     } else {
-                        const backX = Math.sin(ally.yaw + Math.PI) * 2.4;
-                        const backZ = Math.cos(ally.yaw + Math.PI) * 2.4;
-                        camera.position.set(ally.pos.x + backX, ally.pos.y + 2.1, ally.pos.z + backZ);
+                        const backX = ally.pos.x - Math.sin(ally.yaw) * 2.8;
+                        const backZ = ally.pos.z - Math.cos(ally.yaw) * 2.8;
+                        camera.position.lerp(new THREE.Vector3(backX, ally.pos.y + 2.25, backZ), Math.min(1, dt * 10));
                         camera.lookAt(ally.pos.x, ally.pos.y + 1.35, ally.pos.z);
+                    }
+                }
+            }
+
+            if (window.gameState.is1v1Duel && (window.gameState.peerConns.length > 0 || (window.gameState.duelConn && window.gameState.duelConn.open))) {
+                netSyncTimer += dt;
+                if (netSyncTimer >= 0.05) {
+                    netSyncTimer = 0;
+                    sendDuelPacket({
+                        type: 'state',
+                        name: getActiveOperator().name,
+                        side: window.gameState.playerSide,
+                        x: player.pos.x,
+                        y: player.pos.y - (player.crouching ? 1.05 : 1.72),
+                        z: player.pos.z,
+                        yaw: player.yaw,
+                        alive: player.alive,
+                        hp: player.hp
+                    });
+                    if (window.gameState.isDuelHost && bots.length > 0) {
+                        sendDuelPacket({
+                            type: 'bot_sync',
+                            bots: bots.map(b => ({
+                                id: b.id,
+                                opId: b.op.id,
+                                side: b.side,
+                                alive: b.alive,
+                                hp: b.hp,
+                                x: b.pos.x,
+                                y: b.pos.y,
+                                z: b.pos.z,
+                                yaw: b.yaw
+                            }))
+                        });
                     }
                 }
             }
@@ -4704,22 +5173,6 @@
                     ud.legR.rotation.x = -Math.sin(bot.walkCycle) * 0.42;
                 }
             });
-
-            if (window.gameState.is1v1Duel && window.gameState.duelConn && window.gameState.duelConn.open) {
-                netSyncTimer += dt;
-                if (netSyncTimer >= 0.05) {
-                    netSyncTimer = 0;
-                    sendDuelPacket({
-                        type: 'state',
-                        x: player.pos.x,
-                        y: player.pos.y - (player.crouching ? 1.05 : 1.72),
-                        z: player.pos.z,
-                        yaw: player.yaw,
-                        alive: player.alive,
-                        hp: player.hp
-                    });
-                }
-            }
 
             for (let i = tracerEffects.length - 1; i >= 0; i--) {
                 const tr = tracerEffects[i];
