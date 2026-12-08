@@ -45,6 +45,17 @@
             50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.75); }
         }
         .glow-pulse { animation: pulseGlow 2.4s infinite ease-in-out; }
+        .tactical-grid-bg {
+            background-image: linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        .op-card-hover {
+            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        }
+        .op-card-hover:hover {
+            transform: translateY(-2px);
+        }
     </style>
 </head>
 <body>
@@ -109,15 +120,44 @@
             <!-- Left Column: Map & Side Selection (3 cols) -->
             <div class="lg:col-span-3 flex flex-col gap-3">
                 <div class="glass-panel rounded-2xl p-4 shadow-xl">
-                    <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 mb-2.5">1. Deployment Map</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="btn-map-oregon" onclick="selectMap('oregon')" class="p-3 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-left transition">
-                            <div class="text-xs font-black uppercase text-white">Oregon</div>
-                            <div class="text-[10px] text-sky-200 mt-0.5">Brick Dorms & 2F</div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">1. Deployment Map</span>
+                        <span id="hub-map-env-tag" class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-[9px] font-black uppercase text-amber-300">DAYBREAK • RURAL</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="btn-map-oregon" onclick="selectMap('oregon')" class="p-2.5 rounded-xl border-2 border-amber-400 bg-gradient-to-b from-amber-500/20 to-slate-900/90 text-left transition overflow-hidden">
+                            <div class="w-full h-14 rounded-lg bg-slate-950/90 border border-amber-400/30 mb-2 p-1.5 flex items-center justify-between">
+                                <svg viewBox="0 0 80 44" class="w-full h-full">
+                                    <rect x="6" y="14" width="44" height="24" rx="2" fill="#7c2d12" stroke="#f59e0b" stroke-width="1.5"/>
+                                    <polygon points="4,14 28,3 52,14" fill="#9a3412" stroke="#fbbf24" stroke-width="1.2"/>
+                                    <rect x="13" y="21" width="8" height="8" fill="#fde68a" opacity="0.85"/>
+                                    <rect x="34" y="21" width="8" height="8" fill="#fde68a" opacity="0.85"/>
+                                    <line x1="62" y1="38" x2="65" y2="18" stroke="#94a3b8" stroke-width="1.5"/>
+                                    <line x1="74" y1="38" x2="71" y2="18" stroke="#94a3b8" stroke-width="1.5"/>
+                                    <rect x="61" y="7" width="14" height="11" rx="2" fill="#38bdf8" opacity="0.85"/>
+                                </svg>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black uppercase text-white">Oregon</span>
+                                <span class="text-[9px] font-black text-amber-300">DAY</span>
+                            </div>
+                            <div class="text-[10px] text-amber-100/80 mt-0.5 truncate">Brick Dorms & Tower</div>
                         </button>
-                        <button id="btn-map-clubhouse" onclick="selectMap('clubhouse')" class="p-3 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-left transition">
-                            <div class="text-xs font-black uppercase text-slate-200">Clubhouse</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">Concrete CCTV & 2F</div>
+                        <button id="btn-map-clubhouse" onclick="selectMap('clubhouse')" class="p-2.5 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-left transition overflow-hidden">
+                            <div class="w-full h-14 rounded-lg bg-slate-950/90 border border-fuchsia-400/30 mb-2 p-1.5 flex items-center justify-between">
+                                <svg viewBox="0 0 80 44" class="w-full h-full">
+                                    <rect x="6" y="12" width="48" height="26" rx="2" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+                                    <rect x="12" y="17" width="22" height="5" rx="1" fill="#f43f5e"/>
+                                    <rect x="14" y="26" width="12" height="12" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+                                    <rect x="58" y="20" width="16" height="18" rx="1" fill="#0e7490" stroke="#22d3ee" stroke-width="1.2"/>
+                                    <circle cx="42" cy="31" r="4" fill="none" stroke="#f43f5e" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black uppercase text-slate-200">Clubhouse</span>
+                                <span class="text-[9px] font-black text-fuchsia-400">NIGHT</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-0.5 truncate">Neon Bar & CCTV</div>
                         </button>
                     </div>
                 </div>
@@ -156,7 +196,7 @@
                     </div>
                     <span id="roster-unlocked-count" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-extrabold text-sky-300 border border-slate-700">5 / 12 Unlocked</span>
                 </div>
-                <div id="operator-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 overflow-y-auto max-h-[340px] pr-1 custom-scroll"></div>
+                <div id="operator-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 overflow-y-auto max-h-[360px] pr-1 custom-scroll"></div>
             </div>
 
             <!-- Right Column: Selected Operator Dossier & Deploy Button (3 cols) -->
@@ -164,38 +204,54 @@
                 <div>
                     <div class="flex items-center justify-between">
                         <span id="dossier-side-badge" class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-400/40">ATTACKER</span>
-                        <span id="dossier-stats-badge" class="mono text-[11px] font-bold text-slate-400">2 SPD • 2 ARM</span>
+                        <div id="dossier-rating-pips" class="flex items-center gap-2 text-[10px] font-extrabold text-slate-300"></div>
                     </div>
-                    <h2 id="dossier-name" class="text-2xl font-black uppercase tracking-wide text-white mt-2">SLEDGE</h2>
-                    <p id="dossier-role" class="text-xs font-semibold text-sky-300">Soft Breacher</p>
 
-                    <div class="mt-3 p-3 rounded-xl bg-slate-900/90 border border-slate-700/70 space-y-2.5">
+                    <!-- Operator Portrait Header -->
+                    <div class="mt-2.5 flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 tactical-grid-bg">
+                        <div id="dossier-portrait-box" class="w-14 h-14 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center shrink-0 shadow-inner"></div>
+                        <div class="min-w-0">
+                            <h2 id="dossier-name" class="text-xl font-black uppercase tracking-wide text-white truncate">SLEDGE</h2>
+                            <p id="dossier-role" class="text-xs font-bold text-sky-300 truncate">Soft Breacher</p>
+                            <div id="dossier-gadget" class="text-[10px] font-bold text-amber-300 mt-0.5 truncate">⚡ Caber Breaching Hammer</div>
+                        </div>
+                    </div>
+
+                    <!-- Weapon Blueprints & Ballistic Telemetry -->
+                    <div class="mt-2.5 p-3 rounded-xl bg-slate-900/90 border border-slate-700/70 space-y-2.5">
                         <div>
                             <div class="flex items-center justify-between text-[10px] font-bold uppercase text-slate-400">
-                                <span>Primary Weapon [1]</span>
-                                <span id="dossier-pri-stats" class="mono text-sky-300">47 DMG • 670 RPM</span>
+                                <span>[1] Primary • <span id="dossier-pri" class="text-white font-black">L85A2</span></span>
+                                <span id="dossier-pri-sight" class="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 mono text-[9px]">ACOG</span>
                             </div>
-                            <div id="dossier-pri" class="text-xs font-extrabold text-white">L85A2 (AR)</div>
-                            <div class="mt-1 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                                <div id="dossier-pri-bar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-400" style="width: 72%;"></div>
+                            <div id="dossier-pri-svg" class="my-1.5 h-11 rounded-lg bg-slate-950/90 border border-slate-800 px-2 flex items-center justify-center tactical-grid-bg"></div>
+                            <div class="grid grid-cols-2 gap-2 text-[9px] font-extrabold uppercase text-slate-400">
+                                <div>
+                                    <div class="flex justify-between"><span>DMG</span><span id="dossier-pri-dmg" class="mono text-amber-300">47</span></div>
+                                    <div class="mt-0.5 h-1 bg-slate-800 rounded-full overflow-hidden"><div id="dossier-pri-dmg-bar" class="h-full bg-amber-400" style="width: 55%;"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between"><span>ROF</span><span id="dossier-pri-rpm" class="mono text-sky-300">670</span></div>
+                                    <div class="mt-0.5 h-1 bg-slate-800 rounded-full overflow-hidden"><div id="dossier-pri-rpm-bar" class="h-full bg-sky-400" style="width: 62%;"></div></div>
+                                </div>
                             </div>
                         </div>
-                        <div>
-                            <div class="text-[10px] font-bold uppercase text-slate-400">Secondary Sidearm [2]</div>
-                            <div id="dossier-sec" class="text-xs font-extrabold text-slate-200">SMG-11 (SMG)</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] font-bold uppercase text-amber-400">Unique Gadget [G]</div>
-                            <div id="dossier-gadget" class="text-xs font-bold text-amber-200">Caber Breaching Hammer</div>
+
+                        <div class="pt-2 border-t border-slate-800">
+                            <div class="flex items-center justify-between text-[10px] font-bold uppercase text-slate-400">
+                                <span>[2] Secondary • <span id="dossier-sec" class="text-slate-200 font-black">SMG-11</span></span>
+                                <span id="dossier-sec-stats" class="mono text-[9px] text-slate-400">35 DMG</span>
+                            </div>
+                            <div id="dossier-sec-svg" class="mt-1 h-8 rounded-lg bg-slate-950/90 border border-slate-800 px-2 flex items-center justify-center tactical-grid-bg"></div>
                         </div>
                     </div>
                 </div>
 
-                <div class="mt-4 space-y-2">
-                    <button id="btn-unlock-op" onclick="unlockSelectedOperator()" class="hidden w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg transition">
+                <div class="mt-3 space-y-2">
+                    <button id="btn-unlock-op" onclick="unlockSelectedOperator()" class="hidden w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg transition">
                         Unlock Specialist (1,000 Renown)
                     </button>
-                    <button id="btn-deploy-match" onclick="deployIntoMatch()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-sm uppercase tracking-wider shadow-xl glow-pulse transition">
+                    <button id="btn-deploy-match" onclick="deployIntoMatch()" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-sm uppercase tracking-wider shadow-xl glow-pulse transition">
                         ▶ Deploy Into Match
                     </button>
                 </div>
@@ -209,22 +265,26 @@
     <div id="match-hud" class="hidden fixed inset-0 pointer-events-none z-10 flex flex-col justify-between p-4">
         <!-- Top Scoreboard & Alive Counters -->
         <div class="flex items-start justify-between gap-2">
-            <!-- Left: Operator, HP & Lean Badge -->
-            <div class="glass-panel rounded-xl px-3.5 py-2 flex items-center gap-3">
+            <!-- Left: Operator Emblem, Room Callout, HP & Lean Badge -->
+            <div class="glass-panel rounded-xl px-3 py-2 flex items-center gap-3">
+                <div id="hud-op-portrait" class="w-9 h-9 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center shrink-0"></div>
                 <div>
                     <div class="flex items-center gap-2">
                         <span id="hud-op-name" class="text-xs font-black uppercase tracking-wider text-white">SLEDGE</span>
                         <span id="hud-lean-badge" class="hidden px-1.5 py-0.5 rounded bg-sky-500/25 border border-sky-400/50 text-[9px] font-black text-sky-300">LEAN</span>
                     </div>
-                    <div id="hud-floor-indicator" class="text-[10px] font-bold text-sky-300">1F MAIN FLOOR</div>
+                    <div id="hud-floor-indicator" class="text-[10px] font-extrabold text-sky-300">1F MAIN LOBBY</div>
                 </div>
-                <div class="h-7 w-px bg-slate-700"></div>
+                <div class="h-8 w-px bg-slate-700"></div>
                 <div>
-                    <div class="text-[10px] font-bold uppercase text-slate-400">HEALTH</div>
+                    <div class="flex items-center justify-between text-[9px] font-extrabold uppercase text-slate-400">
+                        <span>ARMOR / HP</span>
+                        <span id="hud-map-badge" class="text-amber-300">OREGON</span>
+                    </div>
                     <div class="flex items-center gap-2">
                         <span id="hud-hp-val" class="mono text-lg font-black text-emerald-400">100</span>
-                        <div class="w-20 h-2 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="hud-hp-bar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 100%;"></div>
+                        <div class="w-24 h-2.5 bg-slate-950 border border-slate-700 rounded-sm overflow-hidden p-0.5">
+                            <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-150" style="width: 100%;"></div>
                         </div>
                     </div>
                 </div>
@@ -304,29 +364,34 @@
                     </div>
                     <canvas id="tactical-radar" width="124" height="106" class="rounded-lg bg-slate-950/90 border border-slate-700/70"></canvas>
                 </div>
-
-                <div class="glass-panel rounded-xl px-3.5 py-2 flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center font-black text-amber-300 text-xs">[G]</div>
-                    <div>
-                        <div id="hud-gadget-name" class="text-xs font-extrabold text-white">Breaching Hammer</div>
-                        <div id="hud-gadget-charges" class="mono text-[11px] font-bold text-amber-300">CHARGES: 4</div>
-                    </div>
+                <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+                    <span id="hud-gadget-name" class="text-[10px] font-extrabold text-amber-300 truncate max-w-[140px]">Caber Hammer</span>
+                    <span id="hud-gadget-charges" class="mono text-[10px] font-black text-sky-300">[G] 4</span>
                 </div>
             </div>
 
-            <!-- Right: Active Weapon & Ammo -->
+            <!-- Right: Active Weapon Blueprint & Ammo -->
             <div class="glass-panel rounded-xl px-4 py-2.5 flex items-center gap-4">
-                <div class="flex items-center gap-1.5 text-xs font-extrabold">
-                    <span id="slot-badge-1" class="px-2 py-1 rounded bg-sky-500 text-slate-950">[1] PRI</span>
-                    <span id="slot-badge-2" class="px-2 py-1 rounded bg-slate-800 text-slate-400">[2] SEC</span>
-                    <span id="slot-badge-3" class="px-2 py-1 rounded bg-slate-800 text-slate-400">[3] MELEE</span>
+                <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-1.5 text-[10px] font-extrabold">
+                        <span id="slot-badge-1" class="px-2 py-0.5 rounded bg-sky-500 text-slate-950">[1] PRI</span>
+                        <span id="slot-badge-2" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">[2] SEC</span>
+                        <span id="slot-badge-3" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">[3] KNIFE</span>
+                    </div>
+                    <div id="hud-weapon-svg" class="h-8 w-36 rounded-lg bg-slate-950/90 border border-slate-800 px-2 flex items-center justify-center tactical-grid-bg"></div>
                 </div>
-                <div class="h-8 w-px bg-slate-700"></div>
-                <div class="text-right">
-                    <div id="hud-weapon-name" class="text-xs font-black uppercase text-sky-300">L85A2</div>
-                    <div class="mono text-lg font-black text-white">
+                <div class="h-11 w-px bg-slate-700"></div>
+                <div class="text-right min-w-[96px]">
+                    <div class="flex items-center justify-end gap-1.5">
+                        <span id="hud-weapon-sight" class="px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700 mono text-[9px] font-bold text-amber-300">ACOG</span>
+                        <span id="hud-weapon-name" class="text-xs font-black uppercase text-sky-300">L85A2</span>
+                    </div>
+                    <div class="mono text-xl font-black text-white leading-tight mt-0.5">
                         <span id="hud-ammo-mag">30</span>
                         <span class="text-xs text-slate-400">/ <span id="hud-ammo-res">150</span></span>
+                    </div>
+                    <div class="mt-1 h-1.5 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                        <div id="hud-ammo-bar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-100" style="width: 100%;"></div>
                     </div>
                 </div>
             </div>
@@ -875,6 +940,153 @@
             }
         };
 
+        window.getOperatorPortraitSVG = function (op) {
+            const isDef = op.side === 'DEF';
+            const primary = isDef ? '#38bdf8' : '#f59e0b';
+            const secondary = isDef ? '#0284c7' : '#d97706';
+            const helmet = isDef ? '#1e293b' : '#363d28';
+            let visorSvg = `<rect x="16" y="21" width="24" height="7" rx="2" fill="#090d16" stroke="${primary}" stroke-width="1.5"/>`;
+
+            if (op.id === 'sledge' || op.id === 'thatcher' || op.id === 'smoke' || op.id === 'mute') {
+                visorSvg = `
+                    <circle cx="22" cy="24" r="4.2" fill="#090d16" stroke="${primary}" stroke-width="1.5"/>
+                    <circle cx="34" cy="24" r="4.2" fill="#090d16" stroke="${primary}" stroke-width="1.5"/>
+                    <circle cx="28" cy="33" r="4.5" fill="#111827" stroke="${secondary}" stroke-width="1.5"/>
+                `;
+            } else if (op.id === 'ash' || op.id === 'thermite' || op.id === 'bandit') {
+                visorSvg = `
+                    <rect x="15" y="20" width="11" height="7" rx="2" fill="#090d16" stroke="${primary}" stroke-width="1.5"/>
+                    <rect x="30" y="20" width="11" height="7" rx="2" fill="#090d16" stroke="${primary}" stroke-width="1.5"/>
+                    <line x1="26" y1="23" x2="30" y2="23" stroke="${primary}" stroke-width="1.5"/>
+                `;
+            } else if (op.id === 'kali' || op.id === 'glaz' || op.id === 'jackal') {
+                visorSvg = `
+                    <rect x="16" y="21" width="24" height="7" rx="2" fill="#090d16" stroke="${primary}" stroke-width="1.4"/>
+                    <circle cx="34" cy="24.5" r="4.5" fill="#0ea5e9" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.5"/>
+                    <line x1="34" y1="19" x2="34" y2="30" stroke="#f43f5e" stroke-width="1"/>
+                `;
+            } else if (op.id === 'vigil' || op.id === 'mira' || op.id === 'jager') {
+                visorSvg = `
+                    <path d="M16 19 H40 L37 33 L28 37 L19 33 Z" fill="#090d16" stroke="${primary}" stroke-width="1.5"/>
+                    <line x1="18" y1="24" x2="26" y2="25" stroke="#f8fafc" stroke-width="1.6"/>
+                    <line x1="38" y1="24" x2="30" y2="25" stroke="#f8fafc" stroke-width="1.6"/>
+                `;
+            } else if (op.id === 'doc' || op.id === 'rook' || op.id === 'castle') {
+                visorSvg = `
+                    <rect x="15" y="19" width="26" height="11" rx="2" fill="#0f172a" stroke="${primary}" stroke-width="1.5"/>
+                    <line x1="17" y1="24" x2="39" y2="24" stroke="${primary}" stroke-opacity="0.45" stroke-width="1"/>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 56 56" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="bg_${op.id}" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="${primary}" stop-opacity="0.26"/>
+                            <stop offset="100%" stop-color="#090d16" stop-opacity="0.95"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="52" height="52" rx="10" fill="url(#bg_${op.id})" stroke="${primary}" stroke-opacity="0.45" stroke-width="1.5"/>
+                    <path d="M12 49 C12 41, 44 41, 44 49" fill="${helmet}" stroke="${primary}" stroke-width="1.5"/>
+                    <path d="M15 24 C15 12, 41 12, 41 24 L39 35 C39 39, 17 39, 17 35 Z" fill="${helmet}" stroke="#94a3b8" stroke-width="1.2"/>
+                    <rect x="11" y="20" width="4" height="10" rx="1.5" fill="#334155"/>
+                    <rect x="41" y="20" width="4" height="10" rx="1.5" fill="#334155"/>
+                    ${visorSvg}
+                </svg>
+            `;
+        };
+
+        window.getWeaponBlueprintSVG = function (weaponId, accentColor = '#38bdf8') {
+            if (weaponId === 'KNIFE') {
+                return `
+                    <svg viewBox="0 0 140 36" class="w-full h-full">
+                        <polygon points="48,15 112,15 124,18 112,21 48,21" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+                        <rect x="44" y="11" width="5" height="14" rx="1" fill="#334155"/>
+                        <rect x="18" y="14" width="26" height="8" rx="3" fill="#1e293b" stroke="${accentColor}" stroke-width="1.2"/>
+                    </svg>
+                `;
+            }
+            const spec = window.WEAPON_DB[weaponId] || window.WEAPON_DB.L85A2;
+            if (spec.type === 'PISTOL') {
+                return `
+                    <svg viewBox="0 0 140 36" class="w-full h-full">
+                        <rect x="42" y="9" width="56" height="9" rx="2" fill="#cbd5e1" stroke="${accentColor}" stroke-width="1.1"/>
+                        <rect x="44" y="18" width="50" height="4" fill="#475569"/>
+                        <polygon points="44,21 57,21 53,33 40,33" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                        <rect x="74" y="22" width="16" height="5" rx="1" fill="#0f172a" stroke="${accentColor}" stroke-width="0.9"/>
+                    </svg>
+                `;
+            }
+            if (weaponId === 'P90') {
+                return `
+                    <svg viewBox="0 0 140 36" class="w-full h-full">
+                        <path d="M18,14 H98 L108,21 L96,28 H22 L16,21 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+                        <rect x="38" y="10" width="48" height="4" rx="1" fill="#d97706" stroke="#fbbf24" stroke-width="0.9"/>
+                        <rect x="76" y="4" width="16" height="6" rx="1" fill="#0f172a" stroke="${accentColor}" stroke-width="1.1"/>
+                        <rect x="106" y="17" width="16" height="4" fill="#cbd5e1"/>
+                    </svg>
+                `;
+            }
+            if (spec.type === 'SHOTGUN') {
+                return `
+                    <svg viewBox="0 0 140 36" class="w-full h-full">
+                        <polygon points="8,16 36,14 38,24 10,27" fill="#78350f" stroke="#b45309" stroke-width="1"/>
+                        <rect x="36" y="13" width="28" height="9" rx="1.5" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+                        <rect x="64" y="13" width="64" height="3.5" fill="#cbd5e1"/>
+                        <rect x="64" y="17.5" width="64" height="3.5" fill="#94a3b8"/>
+                        <rect x="64" y="21" width="32" height="4" rx="1" fill="#78350f"/>
+                        <rect x="44" y="7" width="14" height="6" rx="1" fill="#0f172a" stroke="${accentColor}" stroke-width="1"/>
+                    </svg>
+                `;
+            }
+            if (spec.type === 'SNIPER') {
+                return `
+                    <svg viewBox="0 0 140 36" class="w-full h-full">
+                        <rect x="6" y="15" width="26" height="9" rx="1.5" fill="#334155" stroke="#64748b" stroke-width="1"/>
+                        <rect x="32" y="14" width="58" height="8" rx="1.5" fill="#1e293b" stroke="#94a3b8" stroke-width="1.1"/>
+                        <rect x="90" y="16" width="38" height="3.5" fill="#cbd5e1"/>
+                        <rect x="126" y="14.5" width="8" height="6.5" rx="1" fill="#0f172a" stroke="${accentColor}" stroke-width="1"/>
+                        <rect x="42" y="6" width="34" height="6" rx="2" fill="#0f172a" stroke="${accentColor}" stroke-width="1.2"/>
+                        <polygon points="56,22 66,22 64,31 54,31" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                    </svg>
+                `;
+            }
+            if (spec.type === 'LMG') {
+                return `
+                    <svg viewBox="0 0 140 36" class="w-full h-full">
+                        <rect x="10" y="14" width="24" height="9" rx="1.5" fill="#334155"/>
+                        <rect x="34" y="12" width="62" height="10" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+                        <rect x="96" y="15" width="30" height="4" fill="#cbd5e1"/>
+                        <rect x="56" y="22" width="20" height="11" rx="2" fill="#365314" stroke="#84cc16" stroke-width="1"/>
+                        <rect x="46" y="6" width="18" height="6" rx="1" fill="#0f172a" stroke="${accentColor}" stroke-width="1.1"/>
+                        <line x1="94" y1="22" x2="102" y2="33" stroke="#94a3b8" stroke-width="1.5"/>
+                    </svg>
+                `;
+            }
+            const isBullpup = weaponId === 'L85A2' || weaponId === 'F2';
+            const magX = isBullpup ? 24 : 62;
+            return `
+                <svg viewBox="0 0 140 36" class="w-full h-full">
+                    <rect x="10" y="14" width="24" height="9" rx="1.5" fill="#334155" stroke="#64748b" stroke-width="1"/>
+                    <rect x="34" y="13" width="64" height="9" rx="1.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.1"/>
+                    <rect x="98" y="16" width="24" height="3.5" fill="#cbd5e1"/>
+                    <rect x="118" y="14.8" width="9" height="6" rx="1" fill="#0f172a" stroke="${accentColor}" stroke-width="1"/>
+                    <rect x="46" y="6" width="20" height="6.5" rx="1.2" fill="#0f172a" stroke="${accentColor}" stroke-width="1.2"/>
+                    <polygon points="${magX},22 ${magX + 10},22 ${magX + 7},33 ${magX - 3},33" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
+                    <rect x="82" y="22" width="5" height="8" rx="1" fill="#334155"/>
+                </svg>
+            `;
+        };
+
+        function renderRatingPips(val, max = 3, activeColor = 'bg-sky-400') {
+            let html = '<span class="inline-flex gap-0.5">';
+            for (let i = 1; i <= max; i++) {
+                html += `<span class="w-2 h-2 rounded-full ${i <= val ? activeColor : 'bg-slate-700'}"></span>`;
+            }
+            html += '</span>';
+            return html;
+        }
+
         window.updateHubUI = function () {
             const gs = window.gameState;
             const renownEl = document.getElementById('hub-renown-val');
@@ -888,15 +1100,23 @@
             const duelBadge = document.getElementById('hub-duel-live-badge');
             if (duelBadge) duelBadge.classList.toggle('hidden', !gs.is1v1Duel);
 
+            const mapEnvTag = document.getElementById('hub-map-env-tag');
+            if (mapEnvTag) {
+                mapEnvTag.textContent = gs.selectedMap === 'oregon' ? 'DAYBREAK • RURAL' : 'MIDNIGHT • NEON';
+                mapEnvTag.className = gs.selectedMap === 'oregon'
+                    ? 'px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-[9px] font-black uppercase text-amber-300'
+                    : 'px-2 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/30 text-[9px] font-black uppercase text-fuchsia-300';
+            }
+
             const btnOregon = document.getElementById('btn-map-oregon');
             const btnClub = document.getElementById('btn-map-clubhouse');
             if (btnOregon && btnClub) {
                 btnOregon.className = gs.selectedMap === 'oregon'
-                    ? 'p-3 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-left transition'
-                    : 'p-3 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-left transition';
+                    ? 'p-2.5 rounded-xl border-2 border-amber-400 bg-gradient-to-b from-amber-500/20 to-slate-900/90 text-left transition overflow-hidden shadow-lg'
+                    : 'p-2.5 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-left transition overflow-hidden';
                 btnClub.className = gs.selectedMap === 'clubhouse'
-                    ? 'p-3 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-left transition'
-                    : 'p-3 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-left transition';
+                    ? 'p-2.5 rounded-xl border-2 border-fuchsia-400 bg-gradient-to-b from-fuchsia-500/20 to-slate-900/90 text-left transition overflow-hidden shadow-lg'
+                    : 'p-2.5 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-left transition overflow-hidden';
             }
 
             const btnAtk = document.getElementById('btn-side-atk');
@@ -921,22 +1141,31 @@
                 sideOps.forEach(op => {
                     const isUnlocked = gs.unlockedOps.has(op.id);
                     const isSelected = op.id === gs.selectedOpId;
+                    const accentBorder = op.side === 'ATK' ? 'border-amber-400 bg-amber-500/15' : 'border-sky-400 bg-sky-500/15';
                     const card = document.createElement('button');
                     card.onclick = () => window.selectOperator(op.id);
                     card.className = isSelected
-                        ? 'p-2.5 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-left transition flex flex-col justify-between'
-                        : 'p-2.5 rounded-xl border border-slate-700/80 bg-slate-900/80 hover:bg-slate-800 text-left transition flex flex-col justify-between';
+                        ? `op-card-hover p-2.5 rounded-xl border-2 ${accentBorder} text-left flex flex-col justify-between shadow-lg`
+                        : 'op-card-hover p-2.5 rounded-xl border border-slate-700/80 bg-slate-900/80 hover:bg-slate-800 text-left flex flex-col justify-between';
 
                     const badgeHtml = isUnlocked
-                        ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">READY</span>`
-                        : `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">🔒 ${op.cost}</span>`;
+                        ? `<span class="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">READY</span>`
+                        : `<span class="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">🔒 ${op.cost}</span>`;
 
                     card.innerHTML = `
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-xs font-black text-white truncate">${op.name}</span>
+                        <div class="flex items-center gap-2">
+                            <div class="w-9 h-9 rounded-lg shrink-0 overflow-hidden">${window.getOperatorPortraitSVG(op)}</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-black text-white truncate">${op.name}</div>
+                                <div class="text-[9px] text-slate-400 truncate">${op.role}</div>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-between">
+                            <div class="flex items-center gap-1.5 text-[8px] font-bold text-slate-400">
+                                <span>SPD ${renderRatingPips(op.speed, 3, 'bg-emerald-400')}</span>
+                            </div>
                             ${badgeHtml}
                         </div>
-                        <div class="text-[10px] text-slate-400 mt-1 truncate">${op.role}</div>
                     `;
                     grid.appendChild(card);
                 });
@@ -947,18 +1176,52 @@
                 const isUnlocked = gs.unlockedOps.has(selOp.id);
                 const priSpec = window.WEAPON_DB[selOp.pri] || window.WEAPON_DB.L85A2;
                 const secSpec = window.WEAPON_DB[selOp.sec] || window.WEAPON_DB.P226;
+                const accentHex = selOp.side === 'ATK' ? '#f59e0b' : '#38bdf8';
 
-                document.getElementById('dossier-side-badge').textContent = selOp.side === 'ATK' ? 'ATTACKER' : 'DEFENDER';
-                document.getElementById('dossier-stats-badge').textContent = `${selOp.speed} SPD • ${selOp.armor} ARM`;
+                const sideBadge = document.getElementById('dossier-side-badge');
+                if (sideBadge) {
+                    sideBadge.textContent = selOp.side === 'ATK' ? '⚔️ ATTACKER' : '🛡️ DEFENDER';
+                    sideBadge.className = selOp.side === 'ATK'
+                        ? 'px-2 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                        : 'px-2 py-0.5 rounded text-[10px] font-black uppercase bg-sky-500/20 text-sky-300 border border-sky-400/40';
+                }
+
+                const pipsEl = document.getElementById('dossier-rating-pips');
+                if (pipsEl) {
+                    pipsEl.innerHTML = `
+                        <span class="flex items-center gap-1">SPD ${renderRatingPips(selOp.speed, 3, 'bg-emerald-400')}</span>
+                        <span class="flex items-center gap-1">ARM ${renderRatingPips(selOp.armor, 3, 'bg-sky-400')}</span>
+                    `;
+                }
+
+                const portraitBox = document.getElementById('dossier-portrait-box');
+                if (portraitBox) portraitBox.innerHTML = window.getOperatorPortraitSVG(selOp);
+
                 document.getElementById('dossier-name').textContent = selOp.name;
                 document.getElementById('dossier-role').textContent = selOp.role;
-                document.getElementById('dossier-pri').textContent = `${priSpec.name} (${priSpec.type})`;
-                const priStatsEl = document.getElementById('dossier-pri-stats');
-                const priBarEl = document.getElementById('dossier-pri-bar');
-                if (priStatsEl) priStatsEl.textContent = `${priSpec.dmg} DMG • ${priSpec.rpm} RPM`;
-                if (priBarEl) priBarEl.style.width = `${Math.min(100, Math.round((priSpec.dmg * 0.7) + (priSpec.rpm / 30)))}%`;
-                document.getElementById('dossier-sec').textContent = `${secSpec.name} (${secSpec.type})`;
-                document.getElementById('dossier-gadget').textContent = selOp.gadget;
+                document.getElementById('dossier-gadget').textContent = `⚡ ${selOp.gadget}`;
+
+                document.getElementById('dossier-pri').textContent = `${priSpec.name}`;
+                const priSightEl = document.getElementById('dossier-pri-sight');
+                if (priSightEl) priSightEl.textContent = `${priSpec.sight} • ${priSpec.mag} RND`;
+
+                const priSvgEl = document.getElementById('dossier-pri-svg');
+                if (priSvgEl) priSvgEl.innerHTML = window.getWeaponBlueprintSVG(selOp.pri, accentHex);
+
+                const priDmgEl = document.getElementById('dossier-pri-dmg');
+                const priDmgBar = document.getElementById('dossier-pri-dmg-bar');
+                const priRpmEl = document.getElementById('dossier-pri-rpm');
+                const priRpmBar = document.getElementById('dossier-pri-rpm-bar');
+                if (priDmgEl) priDmgEl.textContent = String(priSpec.dmg);
+                if (priDmgBar) priDmgBar.style.width = `${Math.min(100, Math.round(priSpec.dmg))}%`;
+                if (priRpmEl) priRpmEl.textContent = `${priSpec.rpm} RPM`;
+                if (priRpmBar) priRpmBar.style.width = `${Math.min(100, Math.round((priSpec.rpm / 1270) * 100))}%`;
+
+                document.getElementById('dossier-sec').textContent = `${secSpec.name}`;
+                const secStatsEl = document.getElementById('dossier-sec-stats');
+                if (secStatsEl) secStatsEl.textContent = `${secSpec.dmg} DMG • ${secSpec.mag} RND`;
+                const secSvgEl = document.getElementById('dossier-sec-svg');
+                if (secSvgEl) secSvgEl.innerHTML = window.getWeaponBlueprintSVG(selOp.sec, accentHex);
 
                 const unlockBtn = document.getElementById('btn-unlock-op');
                 const deployBtn = document.getElementById('btn-deploy-match');
@@ -1047,7 +1310,7 @@
 
         const WEAPON_DB = window.WEAPON_DB;
         const OPERATORS = window.OPERATORS;
-        const settings = window.settings;
+        const settings = window.settings || { resolutionScale: 1.0, fov: 82, sensitivity: 0.0022, keybinds: {} };
         const adminCheats = window.adminCheats;
         const trollEffectsState = window.trollEffectsState;
         const gameState = window.gameState;
@@ -1455,26 +1718,62 @@
             clearMapWorld();
 
             const isOregon = mapId === 'oregon';
+
+            // Distinct Sky, Fog & Atmospheric Lighting per Map
+            if (isOregon) {
+                // OREGON: Crisp Daybreak Rural Michigan Sky & Warm Sunlit Atmosphere
+                scene.background = new THREE.Color(0x334155);
+                scene.fog = new THREE.FogExp2(0x3b4d66, 0.0072);
+                hemiLight.color.setHex(0xfef3c7);
+                hemiLight.groundColor.setHex(0x365314);
+                hemiLight.intensity = 1.15;
+                dirLight.color.setHex(0xfffbeb);
+                dirLight.intensity = 1.55;
+                interiorLight1F.color.setHex(0xfde68a);
+                interiorLight1F.intensity = 1.05;
+                interiorLight2F.color.setHex(0xfef3c7);
+                interiorLight2F.intensity = 1.15;
+            } else {
+                // CLUBHOUSE: Moody Midnight Biker Compound with Cool Moonlight & Neon Glow
+                scene.background = new THREE.Color(0x050811);
+                scene.fog = new THREE.FogExp2(0x070c1a, 0.0115);
+                hemiLight.color.setHex(0x60a5fa);
+                hemiLight.groundColor.setHex(0x090d16);
+                hemiLight.intensity = 0.72;
+                dirLight.color.setHex(0x93c5fd);
+                dirLight.intensity = 0.92;
+                interiorLight1F.color.setHex(0x38bdf8);
+                interiorLight1F.intensity = 0.95;
+                interiorLight2F.color.setHex(0xf43f5e);
+                interiorLight2F.intensity = 0.95;
+            }
+
             const extWallMat = new THREE.MeshStandardMaterial({
                 map: createProceduralTexture(isOregon ? 'brick' : 'concrete', 6, 3),
-                roughness: 0.78
+                roughness: isOregon ? 0.82 : 0.65
             });
             const intWallMat = new THREE.MeshStandardMaterial({
-                color: isOregon ? 0xcbd5e1 : 0x94a3b8,
+                color: isOregon ? 0xe2e8f0 : 0x334155,
                 roughness: 0.72
             });
             const floor1Mat = new THREE.MeshStandardMaterial({
-                map: createProceduralTexture('tile', 8, 8),
-                roughness: 0.65
+                map: createProceduralTexture(isOregon ? 'tile' : 'concrete', 8, 8),
+                color: isOregon ? 0xd6d3d1 : 0x334155,
+                roughness: 0.62
             });
             const floor2Mat = new THREE.MeshStandardMaterial({
-                map: createProceduralTexture('wood', 8, 8),
-                roughness: 0.68
+                map: createProceduralTexture(isOregon ? 'wood' : 'kevlar', 8, 8),
+                color: isOregon ? 0xb45309 : 0x475569,
+                roughness: 0.65
             });
 
+            // Exterior Terrain (Rural Grass/Dirt for Oregon vs Midnight Asphalt for Clubhouse)
             const terrain = new THREE.Mesh(
-                new THREE.PlaneGeometry(140, 140),
-                new THREE.MeshStandardMaterial({ color: isOregon ? 0x1e293b : 0x172033, roughness: 0.9 })
+                new THREE.PlaneGeometry(150, 150),
+                new THREE.MeshStandardMaterial({
+                    color: isOregon ? 0x2d4222 : 0x0f172a,
+                    roughness: 0.92
+                })
             );
             terrain.rotation.x = -Math.PI / 2;
             terrain.receiveShadow = true;
@@ -1490,7 +1789,7 @@
             addStaircase(-10.95, 4.4, -4.4, 0.0, 3.8, 3.2);
 
             // Roof Slab
-            addFloorSlab(0, 7.6, 0, 27, 0.34, 23, 0x0f172a);
+            addFloorSlab(0, 7.6, 0, 27, 0.34, 23, isOregon ? 0x451a03 : 0x090d16);
 
             // Exterior Perimeter Walls (1F + 2F)
             addWallBox(-13, 0, 0, 0.4, 7.6, 22.4, extWallMat);
@@ -1500,7 +1799,7 @@
             addWallBox(-7.1, 0, -11, 11.8, 7.6, 0.4, extWallMat);
             addWallBox(7.1, 0, -11, 11.8, 7.6, 0.4, extWallMat);
             addWallBox(0, 2.55, -11, 2.4, 5.05, 0.4, extWallMat);
-            createBarricade(0, 0, -11, 2.4, 2.55, false, 'North Exterior Entrance');
+            createBarricade(0, 0, -11, 2.4, 2.55, false, isOregon ? 'North Junkyard Door' : 'North Garage Door');
 
             // South Exterior Wall with SW & SE Doorways
             addWallBox(-8.6, 0, 11, 8.8, 7.6, 0.4, extWallMat);
@@ -1508,47 +1807,148 @@
             addWallBox(9.35, 0, 11, 7.3, 7.6, 0.4, extWallMat);
             addWallBox(-3.0, 2.55, 11, 2.4, 5.05, 0.4, extWallMat);
             addWallBox(4.5, 2.55, 11, 2.4, 5.05, 0.4, extWallMat);
-            createBarricade(-3.0, 0, 11, 2.4, 2.55, false, 'South-West Main Door');
-            createBarricade(4.5, 0, 11, 2.4, 2.55, false, 'South-East Lobby Door');
+            createBarricade(-3.0, 0, 11, 2.4, 2.55, false, isOregon ? 'SW Dining Entrance' : 'SW Bar Main Door');
+            createBarricade(4.5, 0, 11, 2.4, 2.55, false, isOregon ? 'SE Kitchen Door' : 'SE Lounge Door');
 
             // Interior 1F Divider Wall
             addWallBox(-4.65, 0, 0, 8.3, 3.8, 0.32, intWallMat);
             addWallBox(7.35, 0, 0, 11.3, 3.8, 0.32, intWallMat);
             addWallBox(0.6, 2.55, 0, 2.2, 1.25, 0.32, intWallMat);
-            createBarricade(0.6, 0, 0, 2.2, 2.55, false, '1F Site Connector');
+            createBarricade(0.6, 0, 0, 2.2, 2.55, false, isOregon ? '1F Kitchen Connector' : '1F Stage Connector');
 
             // 1F Bomb Objective & Tactical Cover
-            addWallBox(6.5, 0, -5.5, 1.8, 1.4, 1.2, 0xf59e0b);
-            addWallBox(-3.5, 0, -6.0, 2.6, 1.1, 0.6, 0x475569);
-            addWallBox(5.5, 0, 5.2, 2.4, 1.1, 0.6, 0x475569);
+            addWallBox(6.5, 0, -5.5, 1.8, 1.4, 1.2, isOregon ? 0xf59e0b : 0x22d3ee);
+            addWallBox(-3.8, 0, -6.2, 2.6, 1.1, 0.6, isOregon ? 0x78350f : 0x1e293b);
 
             // Interior 2F Stairwell Guardrails & Divider Wall
-            addWallBox(-9.15, 3.8, 0.1, 0.22, 1.05, 8.9, 0x94a3b8);
-            addWallBox(-11.0, 3.8, 4.5, 3.6, 1.05, 0.22, 0x94a3b8);
+            addWallBox(-9.15, 3.8, 0.1, 0.22, 1.05, 8.9, isOregon ? 0x92400e : 0x38bdf8);
+            addWallBox(-11.0, 3.8, 4.5, 3.6, 1.05, 0.22, isOregon ? 0x92400e : 0x38bdf8);
 
             addWallBox(-4.1, 3.8, 0, 10.1, 3.8, 0.32, intWallMat);
             addWallBox(8.0, 3.8, 0, 9.8, 3.8, 0.32, intWallMat);
             addWallBox(2.0, 6.35, 0, 2.2, 1.25, 0.32, intWallMat);
-            createBarricade(2.0, 3.8, 0, 2.2, 2.55, false, '2F Dorms / CCTV Door');
+            createBarricade(2.0, 3.8, 0, 2.2, 2.55, false, isOregon ? '2F Kids Dorms Door' : '2F CCTV Server Door');
 
             // 2F Bomb Objective & Tactical Cover
-            addWallBox(6.8, 3.8, -5.5, 1.8, 1.4, 1.2, 0x38bdf8);
-            addWallBox(0.5, 3.8, 5.5, 2.8, 1.1, 0.6, 0x475569);
-            addWallBox(-2.2, 3.8, -6.2, 2.4, 1.1, 0.6, 0x475569);
+            addWallBox(6.8, 3.8, -5.5, 1.8, 1.4, 1.2, isOregon ? 0x38bdf8 : 0xf43f5e);
+            addWallBox(-0.5, 3.8, 5.2, 2.8, 1.1, 0.6, isOregon ? 0x78350f : 0x1e293b);
 
-            // Exterior SWAT Armored Vehicle & Sandbag Cover
-            addWallBox(-8.5, 0, 17.5, 2.8, 2.1, 5.4, 0x1e3a8a);
-            addWallBox(3.5, 0, 15.5, 3.2, 1.05, 0.8, 0x78716c);
-
-            // Map-Specific Interior Landmarks
+            // =================================================================
+            // MAP-SPECIFIC ARCHITECTURE, LANDMARKS & ATMOSPHERIC DETAILS
+            // =================================================================
             if (isOregon) {
-                addWallBox(-6.8, 3.8, -7.8, 2.2, 1.65, 1.1, 0x78350f);
-                addWallBox(8.8, 3.8, -7.8, 2.2, 1.65, 1.1, 0x78350f);
-                addWallBox(-6.5, 0, 7.2, 2.4, 1.05, 0.9, 0xcbd5e1);
+                // OREGON: Pitched Gable Dormitory Roof, White Trim Cornices, Water Tower, Pine Forest, Kitchen & Bunk Beds
+                const whiteTrimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+                const roofShingleMat = new THREE.MeshStandardMaterial({ color: 0x3f2314, roughness: 0.85 });
+
+                // White Colonial Trim Band & Pitched Gable Roof Ridge
+                const trimBand = new THREE.Mesh(new THREE.BoxGeometry(26.6, 0.32, 22.6), whiteTrimMat);
+                trimBand.position.set(0, 7.65, 0);
+                const roofPeak = new THREE.Mesh(new THREE.ConeGeometry(16.5, 4.2, 4), roofShingleMat);
+                roofPeak.position.set(0, 9.7, 0);
+                roofPeak.rotation.y = Math.PI / 4;
+                mapPropsGroup.add(trimBand, roofPeak);
+
+                // Iconic Oregon Exterior Steel Water Tower (North-West Yard)
+                const towerGroup = new THREE.Group();
+                towerGroup.position.set(-18.5, 0, -14.5);
+                const legMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.75, roughness: 0.35 });
+                [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].forEach(([lx, lz]) => {
+                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 11.5, 8), legMat);
+                    leg.position.set(lx * 0.85, 5.75, lz * 0.85);
+                    towerGroup.add(leg);
+                });
+                const tank = new THREE.Mesh(
+                    new THREE.CylinderGeometry(2.7, 2.7, 4.2, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45, metalness: 0.3 })
+                );
+                tank.position.set(0, 13.2, 0);
+                const tankCap = new THREE.Mesh(new THREE.ConeGeometry(2.85, 1.5, 16), legMat);
+                tankCap.position.set(0, 16.0, 0);
+                towerGroup.add(tank, tankCap);
+                mapPropsGroup.add(towerGroup);
+
+                // Surrounding Michigan Pine Trees
+                const trunkMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+                const foliageMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 });
+                [
+                    [-21, 6], [-20, 16], [19, -15], [21, -4], [20, 11], [-14, -20], [11, -20]
+                ].forEach(([tx, tz]) => {
+                    const tree = new THREE.Group();
+                    tree.position.set(tx, 0, tz);
+                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 3.2, 8), trunkMat);
+                    trunk.position.y = 1.6;
+                    const cone1 = new THREE.Mesh(new THREE.ConeGeometry(2.4, 4.5, 8), foliageMat);
+                    cone1.position.y = 4.6;
+                    const cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.8, 3.8, 8), foliageMat);
+                    cone2.position.y = 7.0;
+                    tree.add(trunk, cone1, cone2);
+                    mapPropsGroup.add(tree);
+                });
+
+                // Exterior SWAT Armored Van & Wooden Supply Crates
+                addWallBox(-8.5, 0, 17.5, 2.8, 2.1, 5.4, 0x1e3a8a);
+                addWallBox(8.2, 0, 15.8, 2.2, 1.15, 1.4, 0x92400e);
+
+                // 1F Dining Hall Long Oak Table & Kitchen Counter
+                addWallBox(-6.6, 0, 6.8, 3.2, 0.95, 1.1, 0x78350f);
+                addWallBox(6.2, 0, 5.8, 2.6, 1.05, 0.95, 0xe2e8f0);
+
+                // 2F Kids Dormitory Bunk Beds & Study Desks
+                addWallBox(-6.4, 3.8, -8.8, 2.4, 1.85, 1.15, 0x78350f);
+                addWallBox(8.8, 3.8, -8.6, 2.4, 1.85, 1.15, 0x78350f);
+                addWallBox(3.4, 3.8, -8.8, 1.8, 0.95, 0.9, 0x92400e);
             } else {
-                addWallBox(-6.6, 3.8, -7.8, 2.4, 1.9, 0.9, 0x0f172a);
-                addWallBox(9.2, 3.8, -7.8, 1.8, 1.9, 0.9, 0x1e293b);
-                addWallBox(-6.2, 0, 6.8, 3.0, 1.05, 0.85, 0x451a03);
+                // CLUBHOUSE: Industrial Steel Parapet, Glowing Neon Signs, Shipping Containers, Chopper Bikes, Bar & Server Room
+                const neonPinkMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+                const neonCyanMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+                const neonGreenMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+
+                // Rooftop Industrial HVAC Units & Parapet Wall
+                addWallBox(-6.5, 7.6, -5.5, 3.2, 1.4, 2.6, 0x334155);
+                addWallBox(7.2, 7.6, 4.8, 3.6, 1.5, 2.8, 0x1e293b);
+
+                // Glowing Exterior Neon "CLUBHOUSE MC" Marquee above South Entrance
+                const neonSignFrame = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.1, 0.35), new THREE.MeshStandardMaterial({ color: 0x090d16 }));
+                neonSignFrame.position.set(0.75, 4.6, 11.35);
+                const neonBarTop = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.14, 0.1), neonPinkMat);
+                neonBarTop.position.set(0.75, 5.0, 11.55);
+                const neonBarBot = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.14, 0.1), neonCyanMat);
+                neonBarBot.position.set(0.75, 4.2, 11.55);
+                const neonLight = new THREE.PointLight(0xf43f5e, 1.8, 18);
+                neonLight.position.set(0.75, 4.6, 13.5);
+                mapPropsGroup.add(neonSignFrame, neonBarTop, neonBarBot, neonLight);
+
+                // Exterior Shipping Containers & Parked Motorcycles
+                addWallBox(17.5, 0, -4.0, 2.8, 2.6, 6.4, 0x0e7490);
+                addWallBox(-17.8, 0, 5.5, 2.8, 2.6, 6.4, 0x881337);
+                addWallBox(9.5, 0, 14.5, 2.2, 1.1, 0.9, 0x1e293b);
+                addWallBox(-8.5, 0, 17.2, 2.6, 1.9, 5.0, 0x0f172a);
+
+                // 1F Biker Bar Counter with Neon Under-Glow & Green-Felt Pool Table
+                addWallBox(-6.5, 0, 6.8, 3.4, 1.15, 1.0, 0x1e1b4b);
+                const barNeon = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 0.1), neonCyanMat);
+                barNeon.position.set(-6.5, 0.95, 6.25);
+                mapPropsGroup.add(barNeon);
+
+                // Green-Felt Pool Table in 1F Lounge
+                addWallBox(5.8, 0, 5.8, 2.6, 0.85, 1.4, 0x3f2314);
+                const poolFelt = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.08, 1.18), new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.75 }));
+                poolFelt.position.set(5.8, 0.89, 5.8);
+                mapPropsGroup.add(poolFelt);
+
+                // 2F CCTV Security Monitor Wall & Glowing Server Racks
+                addWallBox(-6.2, 3.8, -8.8, 3.2, 2.1, 0.9, 0x090d16);
+                [-7.2, -6.2, -5.2].forEach((mx, idx) => {
+                    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.55), idx === 1 ? neonPinkMat : neonCyanMat);
+                    screen.position.set(mx, 5.15, -8.32);
+                    mapPropsGroup.add(screen);
+                });
+
+                addWallBox(9.2, 3.8, -8.4, 2.0, 2.2, 1.0, 0x0f172a);
+                const serverLed = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.6, 0.06), neonGreenMat);
+                serverLed.position.set(9.2, 4.9, -7.87);
+                mapPropsGroup.add(serverLed);
             }
         }
 
@@ -3203,8 +3603,32 @@
         function updateMatchHUD() {
             if (!gameState.inMatch) return;
             const op = getActiveOperator();
+            const isOregon = gameState.selectedMap === 'oregon';
+            const on2F = player.pos.y > 3.9;
+
+            const opPortraitEl = document.getElementById('hud-op-portrait');
+            if (opPortraitEl && opPortraitEl.dataset.opId !== op.id) {
+                opPortraitEl.dataset.opId = op.id;
+                opPortraitEl.innerHTML = window.getOperatorPortraitSVG(op);
+            }
+
             document.getElementById('hud-op-name').textContent = op.name;
-            document.getElementById('hud-floor-indicator').textContent = player.pos.y > 3.9 ? '2F UPPER FLOOR' : '1F MAIN FLOOR';
+            const mapBadge = document.getElementById('hud-map-badge');
+            if (mapBadge) {
+                mapBadge.textContent = isOregon ? 'OREGON' : 'CLUBHOUSE';
+                mapBadge.className = isOregon ? 'text-amber-300 font-black' : 'text-fuchsia-400 font-black';
+            }
+
+            let roomCallout = on2F ? '2F UPPER HALL' : '1F MAIN LOBBY';
+            if (on2F) {
+                if (player.pos.z < 0) roomCallout = isOregon ? '2F KIDS DORMITORY' : '2F CCTV / SERVER ROOM';
+                else roomCallout = isOregon ? '2F ARMORY HALLWAY' : '2F CASH HALLWAY';
+            } else {
+                if (player.pos.z > 11) roomCallout = isOregon ? 'EXT JUNKYARD / VAN' : 'EXT BIKER COURTYARD';
+                else if (player.pos.z < 0) roomCallout = isOregon ? '1F LAUNDRY / MEETING' : '1F STOCK / STAGE';
+                else roomCallout = isOregon ? '1F KITCHEN & DINING' : '1F BIKER BAR & LOUNGE';
+            }
+            document.getElementById('hud-floor-indicator').textContent = roomCallout;
 
             const leanBadge = document.getElementById('hud-lean-badge');
             if (leanBadge) {
@@ -3239,30 +3663,57 @@
             document.getElementById('hud-score-atk').textContent = String(gameState.atkScore);
             document.getElementById('hud-score-def').textContent = String(gameState.defScore);
 
-            document.getElementById('hud-gadget-name').textContent = op.gadget;
-            document.getElementById('hud-gadget-charges').textContent = adminCheats.infiniteGadgets
-                ? 'CHARGES: ∞'
-                : `CHARGES: ${player.gadgetCharges}`;
+            const gadgetNameEl = document.getElementById('hud-gadget-name');
+            const gadgetChargesEl = document.getElementById('hud-gadget-charges');
+            if (gadgetNameEl) gadgetNameEl.textContent = op.gadget;
+            if (gadgetChargesEl) {
+                gadgetChargesEl.textContent = adminCheats.infiniteGadgets
+                    ? '[G] ∞'
+                    : `[G] ${player.gadgetCharges}`;
+            }
 
             [1, 2, 3].forEach(s => {
                 const badge = document.getElementById('slot-badge-' + s);
                 if (badge) {
                     badge.className = player.activeSlot === s
-                        ? 'px-2 py-1 rounded bg-sky-500 text-slate-950 font-black'
-                        : 'px-2 py-1 rounded bg-slate-800 text-slate-400';
+                        ? 'px-2 py-0.5 rounded bg-sky-500 text-slate-950 font-black'
+                        : 'px-2 py-0.5 rounded bg-slate-800 text-slate-400';
                 }
             });
 
             const curSlot = player.slots[player.activeSlot];
+            const weaponSvgEl = document.getElementById('hud-weapon-svg');
+            const weaponSightEl = document.getElementById('hud-weapon-sight');
+            const ammoBarEl = document.getElementById('hud-ammo-bar');
+            const accentHex = gameState.playerSide === 'ATK' ? '#f59e0b' : '#38bdf8';
+
             if (player.activeSlot === 3) {
                 document.getElementById('hud-weapon-name').textContent = 'TACTICAL KNIFE';
                 document.getElementById('hud-ammo-mag').textContent = '∞';
                 document.getElementById('hud-ammo-res').textContent = '∞';
+                if (weaponSightEl) weaponSightEl.textContent = 'MELEE';
+                if (ammoBarEl) ammoBarEl.style.width = '100%';
+                if (weaponSvgEl && weaponSvgEl.dataset.wid !== 'KNIFE') {
+                    weaponSvgEl.dataset.wid = 'KNIFE';
+                    weaponSvgEl.innerHTML = window.getWeaponBlueprintSVG('KNIFE', accentHex);
+                }
             } else {
                 const wSpec = WEAPON_DB[curSlot.weaponId] || WEAPON_DB.L85A2;
-                document.getElementById('hud-weapon-name').textContent = player.reloading ? `${wSpec.name} (RELOADING)` : wSpec.name;
+                document.getElementById('hud-weapon-name').textContent = player.reloading ? `${wSpec.name} (RELOAD)` : wSpec.name;
                 document.getElementById('hud-ammo-mag').textContent = adminCheats.infiniteAmmo ? '∞' : String(curSlot.mag);
                 document.getElementById('hud-ammo-res').textContent = adminCheats.infiniteAmmo ? '∞' : String(curSlot.res);
+                if (weaponSightEl) weaponSightEl.textContent = wSpec.sight;
+                if (ammoBarEl) {
+                    const pct = adminCheats.infiniteAmmo ? 100 : Math.max(0, Math.min(100, (curSlot.mag / wSpec.mag) * 100));
+                    ammoBarEl.style.width = `${pct}%`;
+                    ammoBarEl.className = pct <= 25
+                        ? 'h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-100'
+                        : 'h-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-100';
+                }
+                if (weaponSvgEl && weaponSvgEl.dataset.wid !== curSlot.weaponId) {
+                    weaponSvgEl.dataset.wid = curSlot.weaponId;
+                    weaponSvgEl.innerHTML = window.getWeaponBlueprintSVG(curSlot.weaponId, accentHex);
+                }
             }
 
             // Contextual Barricade Interaction Prompt
@@ -3299,6 +3750,7 @@
             const h = radar.height;
             ctx.clearRect(0, 0, w, h);
 
+            const isOregon = gameState.selectedMap === 'oregon';
             const on2F = player.pos.y > 3.9;
             const tag = document.getElementById('radar-floor-tag');
             if (tag) tag.textContent = on2F ? '2F' : '1F';
@@ -3307,7 +3759,11 @@
             const toRx = wx => w / 2 + wx * scale;
             const toRy = wz => h / 2 + wz * scale;
 
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+            // Map-themed Radar Floor Tint & Landmarks
+            ctx.fillStyle = isOregon ? 'rgba(245, 158, 11, 0.08)' : 'rgba(244, 63, 94, 0.09)';
+            ctx.fillRect(toRx(-13), toRy(-11), 26 * scale, 22 * scale);
+
+            ctx.strokeStyle = isOregon ? 'rgba(251, 191, 36, 0.5)' : 'rgba(56, 189, 248, 0.55)';
             ctx.lineWidth = 1.5;
             ctx.strokeRect(toRx(-13), toRy(-11), 26 * scale, 22 * scale);
             ctx.beginPath();
@@ -3315,7 +3771,11 @@
             ctx.lineTo(toRx(13), toRy(0));
             ctx.stroke();
 
-            ctx.fillStyle = on2F ? 'rgba(56, 189, 248, 0.35)' : 'rgba(245, 158, 11, 0.35)';
+            // Stairwell & Landmark Markers
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.fillRect(toRx(-12.4), toRy(-4.4), 3.0 * scale, 8.8 * scale);
+
+            ctx.fillStyle = on2F ? 'rgba(56, 189, 248, 0.45)' : 'rgba(245, 158, 11, 0.45)';
             ctx.fillRect(toRx(5.6), toRy(-6.2), 1.8 * scale, 1.4 * scale);
 
             bots.forEach(b => {
