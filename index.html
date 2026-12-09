@@ -67,100 +67,67 @@
     <div id="troll-flash-overlay" class="fixed inset-0 bg-white pointer-events-none z-50 transition-opacity duration-75" style="opacity: 0;"></div>
 
     <!-- ===================================================================== -->
-    <!-- MAIN TACTICAL HUB OVERLAY (MAP, SIDE, OPERATORS, 1V1 DUEL, SETTINGS)  -->
+    <!-- MAIN TACTICAL HUB OVERLAY (MAP, FACTION, OPERATORS, LOADOUT, MULTI)   -->
     <!-- ===================================================================== -->
-    <div id="hub-overlay" class="fixed inset-0 z-20 flex flex-col justify-between p-3 sm:p-6 overflow-y-auto custom-scroll bg-gradient-to-b from-slate-950/75 via-slate-950/55 to-slate-950/85">
-            <!-- Top Header Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-3 glass-panel rounded-2xl px-4 py-3 shadow-2xl">
+    <div id="hub-overlay" class="fixed inset-0 z-20 flex flex-col justify-between p-3 sm:p-5 overflow-y-auto custom-scroll bg-gradient-to-b from-slate-950/75 via-slate-950/55 to-slate-950/85">
+        <!-- Top Navigation & Status Bar -->
+        <div class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-black text-lg shadow-lg">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-black text-white text-base shadow-lg">
                     R6
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-base sm:text-xl font-black tracking-wider uppercase text-white">Operation: Breach Point</h1>
-                        <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30">5v5 Tactical Siege</span>
-                        <span id="hub-duel-live-badge" class="hidden px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">1V1 LIVE</span>
+                        <h1 class="text-base sm:text-lg font-black uppercase tracking-wider text-white">Operation: Breach Point</h1>
+                        <span class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-[10px] font-black uppercase text-sky-300">TACTICAL SIEGE</span>
                     </div>
-                    <p class="text-xs text-slate-400">1F & 2F Multi-Floor Combat • 1-Shot Headshots • Barricade Penetration • Real-Player 1v1 & 2v2</p>
+                    <p class="text-[11px] text-slate-400">Multi-Floor 3D CQB • Destructible Barricades • 24 Specialists</p>
                 </div>
             </div>
 
-            <!-- Scoreboard, Renown & Quick Modals -->
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700/70 rounded-xl px-3 py-1.5 text-xs font-extrabold">
-                    <span class="text-amber-400">ATK <span id="hub-atk-score">0</span></span>
-                    <span class="text-slate-500">:</span>
-                    <span class="text-sky-400"><span id="hub-def-score">0</span> DEF</span>
+            <!-- Scoreboard, Renown & Lobby Controls -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 flex items-center gap-3 text-xs font-black">
+                    <span class="text-amber-300">ATK <span id="hub-atk-score" class="mono text-sm ml-1">0</span></span>
+                    <span class="text-slate-600">:</span>
+                    <span class="text-sky-300">DEF <span id="hub-def-score" class="mono text-sm ml-1">0</span></span>
                 </div>
 
-                <div class="flex items-center gap-1.5 bg-amber-500/15 border border-amber-400/40 rounded-xl px-3 py-1.5 text-xs font-extrabold text-amber-300">
-                    <span>◈ RENOWN:</span>
-                    <span id="hub-renown-val" class="mono text-sm">1000</span>
+                <div class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs font-black text-amber-300">
+                    ◈ <span id="hub-renown-val" class="mono">1000</span>
                 </div>
 
-                <button onclick="toggleDuelModal(true)" class="px-3 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-xs font-extrabold tracking-wide uppercase transition shadow-lg border border-indigo-400/40">
-                    ⚔️ 1v1 / 2v2 Multiplayer
+                <button onclick="toggleDuelModal(true)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-black uppercase text-white shadow-lg flex items-center gap-2 transition">
+                    <span>⚔️ 1v1 / 2v2 PeerJS</span>
+                    <span id="hub-duel-live-badge" class="hidden px-1.5 py-0.2 rounded bg-emerald-400 text-slate-950 text-[9px] font-black">LIVE</span>
                 </button>
 
-                <button onclick="toggleSettingsModal(true)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold tracking-wide uppercase transition border border-slate-600/60">
+                <button onclick="toggleSettingsModal(true)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200 transition">
                     ⚙️ Settings
                 </button>
             </div>
         </div>
 
-        <!-- Inline Error / Notification Banner -->
-        <div id="hub-banner-msg" class="hidden my-2 px-4 py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-bold flex items-center justify-between">
-            <span id="hub-banner-text"></span>
-            <button onclick="document.getElementById('hub-banner-msg').classList.add('hidden')" class="text-rose-200 hover:text-white font-black ml-4">✕</button>
+        <!-- Contextual Notification Banner -->
+        <div id="hub-banner-msg" class="hidden my-2 px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-xs font-bold text-amber-200 flex items-center justify-between shadow-lg">
+            <span id="hub-banner-text">Notification message</span>
+            <button onclick="document.getElementById('hub-banner-msg').classList.add('hidden')" class="ml-3 text-amber-300 hover:text-white font-black">✕</button>
         </div>
 
-        <!-- Center Content Grid: Map/Side + Operator Roster + Selected Operator Loadout -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto py-3">
-            <!-- Left Column: Map & Side Selection (3 cols) -->
-            <div class="lg:col-span-3 flex flex-col gap-3">
+        <!-- Main 3-Column Tactical Selection Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto py-2">
+            <!-- Left Column: Map, Faction & Controls (3 cols) -->
+            <div class="lg:col-span-3 space-y-3">
                 <div class="glass-panel rounded-2xl p-4 shadow-xl">
-                    <div class="flex items-center justify-between mb-2.5">
-                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">1. Deployment Map</span>
-                        <span id="hub-map-env-tag" class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-[9px] font-black uppercase text-amber-300">DAYBREAK • RURAL</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button id="btn-map-oregon" onclick="selectMap('oregon')" class="p-2.5 rounded-xl border-2 border-amber-400 bg-gradient-to-b from-amber-500/20 to-slate-900/90 text-left transition overflow-hidden">
-                            <div class="w-full h-14 rounded-lg bg-slate-950/90 border border-amber-400/30 mb-2 p-1.5 flex items-center justify-between">
-                                <svg viewBox="0 0 80 44" class="w-full h-full">
-                                    <rect x="6" y="14" width="44" height="24" rx="2" fill="#7c2d12" stroke="#f59e0b" stroke-width="1.5"/>
-                                    <polygon points="4,14 28,3 52,14" fill="#9a3412" stroke="#fbbf24" stroke-width="1.2"/>
-                                    <rect x="13" y="21" width="8" height="8" fill="#fde68a" opacity="0.85"/>
-                                    <rect x="34" y="21" width="8" height="8" fill="#fde68a" opacity="0.85"/>
-                                    <line x1="62" y1="38" x2="65" y2="18" stroke="#94a3b8" stroke-width="1.5"/>
-                                    <line x1="74" y1="38" x2="71" y2="18" stroke="#94a3b8" stroke-width="1.5"/>
-                                    <rect x="61" y="7" width="14" height="11" rx="2" fill="#38bdf8" opacity="0.85"/>
-                                </svg>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-black uppercase text-white">Oregon</span>
-                                <span class="text-[9px] font-black text-amber-300">DAY</span>
-                            </div>
-                            <div class="text-[10px] text-amber-100/80 mt-0.5 truncate">Brick Dorms & Tower</div>
+                    <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 mb-2.5">1. Operation Map</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-map-oregon" onclick="selectMap('oregon')" class="p-2.5 rounded-xl border-2 border-amber-400 bg-gradient-to-b from-amber-500/20 to-slate-900/90 text-left transition overflow-hidden shadow-lg">
+                            <div class="text-xs font-black uppercase text-amber-300">🌲 Oregon</div>
+                            <div class="text-[10px] text-slate-300 mt-0.5">Daybreak Farmhouse</div>
                         </button>
                         <button id="btn-map-clubhouse" onclick="selectMap('clubhouse')" class="p-2.5 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-left transition overflow-hidden">
-                            <div class="w-full h-14 rounded-lg bg-slate-950/90 border border-fuchsia-400/30 mb-2 p-1.5 flex items-center justify-between">
-                                <svg viewBox="0 0 80 44" class="w-full h-full">
-                                    <!-- West Garage Wing + East 2-Story Bar/CCTV Wing -->
-                                    <rect x="4" y="16" width="22" height="22" rx="1.5" fill="#0f172a" stroke="#22d3ee" stroke-width="1.3"/>
-                                    <line x1="8" y1="32" x2="22" y2="32" stroke="#f59e0b" stroke-width="1.5"/>
-                                    <rect x="26" y="8" width="44" height="30" rx="2" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
-                                    <line x1="26" y1="22" x2="70" y2="22" stroke="#64748b" stroke-width="1"/>
-                                    <rect x="31" y="12" width="18" height="4" rx="1" fill="#f43f5e"/>
-                                    <rect x="53" y="27" width="12" height="6" rx="1" fill="#10b981"/>
-                                    <rect x="72" y="22" width="5" height="16" rx="1" fill="#0e7490"/>
-                                </svg>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-black uppercase text-slate-200">Clubhouse</span>
-                                <span class="text-[9px] font-black text-fuchsia-400">NIGHT</span>
-                            </div>
-                            <div class="text-[10px] text-slate-400 mt-0.5 truncate">Garage, Bar & CCTV</div>
+                            <div class="text-xs font-black uppercase text-fuchsia-300">🏍️ Clubhouse</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Midnight Neon Bar</div>
                         </button>
                     </div>
                 </div>
@@ -395,7 +362,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TACTICAL ADMIN / DEVELOPER CONSOLE (PRESS [1] + [2] SIMULTANEOUSLY)   -->
+    <!-- SECRET TACTICAL ADMIN CONSOLE (PRESS [8] + [9] SIMULTANEOUSLY)        -->
     <!-- ===================================================================== -->
     <div id="admin-panel" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-6">
         <div class="glass-panel rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-amber-500/50 overflow-hidden">
@@ -408,7 +375,7 @@
                             <h3 class="text-base sm:text-lg font-black uppercase tracking-wider text-white">Tactical Admin Console</h3>
                             <span id="admin-active-count" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black">0 ACTIVE</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">Triggered via [1] + [2] • Overrides combat, physics, bots & PeerJS lobby</p>
+                        <p class="text-[11px] text-slate-400">Secret shortcut [8] + [9] • Overrides combat, physics, bots & PeerJS lobby</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -522,11 +489,10 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <div class="text-xs font-black uppercase tracking-wider text-fuchsia-300">🤡 Kick & Troll Control Center</div>
-                            <div class="text-[11px] text-slate-400">Target any AI bot, all enemies, or your connected 1v1 PeerJS opponent</div>
+                            <div class="text-[11px] text-slate-400">Target any AI bot, all enemies, or your connected PeerJS opponent</div>
                         </div>
                         <select id="admin-troll-target" class="bg-slate-950 border border-fuchsia-400/50 rounded-xl px-3 py-1.5 text-xs font-bold text-white">
                             <option value="all_enemies">All Opposing Enemies</option>
-                            <option value="peer_rival">1v1 PeerJS Rival</option>
                         </select>
                     </div>
 
@@ -630,8 +596,8 @@
                         <span id="hud-map-badge" class="text-amber-300 font-black">OREGON</span>
                         <span id="hud-lean-badge" class="hidden px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">LEAN</span>
                     </div>
-                    <div id="hud-floor-indicator" class="text-xs font-extrabold text-white">1F MAIN LOBBY</div>
-                    <div class="text-[10px] text-slate-400">Admin Console: <span class="mono text-amber-300 font-bold">[1]+[2]</span></div>
+                    <div id="hud-floor-indicator" class="text-xs font-extrabold text-white">1F EXTERIOR</div>
+                    <div class="text-[10px] text-slate-400">Hold Angles • Clear Rooms</div>
                 </div>
             </div>
 
@@ -1587,7 +1553,7 @@
     </script>
 
     <!-- ===================================================================== -->
-    <!-- SCRIPT 2: THREE.JS 3D ENGINE, MAPS, AI PATHING, WEAPONS & PEERJS 1V1  -->
+    <!-- SCRIPT 2: THREE.JS 3D ENGINE, MAPS, AI PATHING, WEAPONS & PEERJS      -->
     <!-- ===================================================================== -->
     <script>
     (function () {
@@ -2169,7 +2135,7 @@
                 addWallBox(4.5, 2.55, 11.0, 2.6, 5.05, 0.4, clubBrickMat);
                 createBarricade(4.5, 0, 11.0, 2.6, 2.55, false, 'Clubhouse Neon Main Door', 'z');
 
-                // Interior 1F Garage Spine & Bar-to-Stage Walls (stops at x = 11.45 so East Stairwell x: 11.45..15.0 is completely open!)
+                // Interior 1F Garage Spine & Bar-to-Stage Walls
                 addWallBox(-4.0, 0, -5.2, 0.36, 3.8, 13.6, intWallMat);
                 addWallBox(-4.0, 0, 7.6, 0.36, 3.8, 6.8, intWallMat);
                 addWallBox(-4.0, 2.55, 2.9, 0.36, 1.25, 2.6, intWallMat);
@@ -2180,7 +2146,7 @@
                 addWallBox(5.65, 2.55, -1.2, 2.7, 1.25, 0.32, intWallMat);
                 createBarricade(5.65, 0, -1.2, 2.7, 2.55, false, '1F Bar-to-Stage Door', 'z');
 
-                // Open 2F Mezzanine & Stairwell Safety Railings (Zero Interior 2F Partition Walls)
+                // Open 2F Mezzanine & Stairwell Safety Railings
                 addWallBox(3.55, 3.8, 5.0, 0.22, 1.05, 11.8, 0x38bdf8);
                 addWallBox(-0.2, 3.8, -1.05, 7.4, 1.05, 0.22, 0x38bdf8);
                 addWallBox(-3.9, 3.8, -2.6, 0.22, 1.05, 3.2, 0x38bdf8);
@@ -2303,7 +2269,6 @@
             const cy = 128;
 
             if (sightType === 'ACOG') {
-                // Illuminated Red/Amber Trijicon BDC Chevron + Rangefinder Stadia Ladder
                 ctx.shadowColor = '#f43f5e';
                 ctx.shadowBlur = 10;
                 ctx.strokeStyle = '#fb7185';
@@ -2314,7 +2279,6 @@
                 ctx.lineTo(cx + 22, cy + 16);
                 ctx.stroke();
 
-                // Vertical BDC Drop Line & Horizontal Stadia Ticks
                 ctx.shadowBlur = 4;
                 ctx.strokeStyle = 'rgba(251, 113, 133, 0.88)';
                 ctx.lineWidth = 2.4;
@@ -2335,7 +2299,6 @@
                     ctx.stroke();
                 });
             } else {
-                // Illuminated Cyan/Emerald EOTech 65-MOA Holographic Ring & 1-MOA Center Dot
                 ctx.shadowColor = '#22d3ee';
                 ctx.shadowBlur = 10;
                 ctx.strokeStyle = '#38bdf8';
@@ -2344,7 +2307,6 @@
                 ctx.arc(cx, cy, 62, 0, Math.PI * 2);
                 ctx.stroke();
 
-                // 4 Cardinal Ring Ticks
                 ctx.lineWidth = 4;
                 ctx.beginPath();
                 ctx.moveTo(cx, cy - 76); ctx.lineTo(cx, cy - 52);
@@ -2353,7 +2315,6 @@
                 ctx.moveTo(cx + 52, cy); ctx.lineTo(cx + 76, cy);
                 ctx.stroke();
 
-                // Crisp 1-MOA Center Aiming Dot
                 ctx.fillStyle = '#a5f3fc';
                 ctx.beginPath();
                 ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
@@ -2386,7 +2347,6 @@
             });
 
             if (sightType === 'ACOG') {
-                // Open-Ended Hollow Scope Tube You Can Look Directly Through
                 const lensCenterY = yBase + 0.036;
                 const railBase = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.018, 0.11), accentMat);
                 railBase.position.set(0, yBase + 0.008, zPos);
@@ -2410,7 +2370,6 @@
                 );
                 objectiveLip.position.set(0, lensCenterY, zPos - 0.077);
 
-                // Top Fiber-Optic Collector Tube + Elevation & Windage Turrets
                 const fiberBar = new THREE.Mesh(
                     new THREE.CylinderGeometry(0.0035, 0.0035, 0.09, 8),
                     new THREE.MeshBasicMaterial({ color: 0xf43f5e })
@@ -2424,7 +2383,6 @@
                 sideTurret.rotation.z = Math.PI / 2;
                 sideTurret.position.set(0.029, lensCenterY, zPos + 0.02);
 
-                // Tinted Optical Glass + Etched BDC Chevron Reticle Inside the Hollow Tube
                 const tintGlass = new THREE.Mesh(
                     new THREE.CircleGeometry(0.0235, 24),
                     new THREE.MeshBasicMaterial({
@@ -2443,7 +2401,6 @@
                 parentGroup.add(railBase, outerTube, ocularLip, objectiveLip, fiberBar, topTurret, sideTurret, tintGlass, reticlePlane);
                 return { adsY: -lensCenterY, adsZ: -0.175 - zPos };
             } else {
-                // Hollow EOTech EXPS3 Holographic Sight Hood with Wide See-Through Glass Window
                 const winCenterY = yBase + 0.031;
                 const winW = 0.046;
                 const winH = 0.036;
@@ -2550,7 +2507,6 @@
             let barrelTipZ = -0.42;
 
             if (spec.type === 'PISTOL') {
-                // Machined Two-Tone Tactical Sidearm with Cocking Serrations, Weapon Light & 3-Dot Tritium Night Sights
                 const slide = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.032, 0.21), chromeMat);
                 slide.position.set(0, 0.004, -0.01);
 
@@ -2582,7 +2538,6 @@
                 const lightLens = new THREE.Mesh(new THREE.CircleGeometry(0.009, 12), chromeMat);
                 lightLens.position.set(0, -0.036, -0.103);
 
-                // Notched Rear Sight (2 Tritium Dots) + Front Blade (1 Glowing Tritium Dot)
                 const rearLeft = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.010, 0.012), receiverDarkMat);
                 rearLeft.position.set(-0.009, 0.024, 0.082);
                 const rearRight = rearLeft.clone();
@@ -2606,7 +2561,6 @@
                 weaponViewGroup.userData.adsZ = -0.23;
                 barrelTipZ = -0.135;
             } else if (weaponId === 'P90') {
-                // FN P90 Bullpup PDW with Translucent Top 50-Round Magazine, Brass Rounds & High-Mount Holo
                 const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.086, 0.44), polymerMat);
                 chassis.position.set(0, -0.012, 0.02);
 
@@ -2632,7 +2586,6 @@
                 weaponViewGroup.userData.adsY = opticAlignment.adsY;
                 weaponViewGroup.userData.adsZ = opticAlignment.adsZ;
             } else if (spec.type === 'SHOTGUN') {
-                // BOSG.12.2 Tactical Over-Under Double-Barrel Shotgun
                 const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.062, 0.22), gunMat);
                 receiver.position.set(0, -0.008, 0.04);
 
@@ -2658,7 +2611,6 @@
                 weaponViewGroup.userData.adsY = opticAlignment.adsY;
                 weaponViewGroup.userData.adsZ = opticAlignment.adsZ;
             } else {
-                // Tactical Assault Rifles, Bullpups, SMGs, LMGs & Precision Snipers
                 const isSniper = spec.type === 'SNIPER';
                 const isLMG = spec.type === 'LMG';
                 const isSMG = spec.type === 'SMG';
@@ -2674,32 +2626,27 @@
                 const lowerRec = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.036, recLen * 0.86), receiverDarkMat);
                 lowerRec.position.set(0, -0.026, 0.01);
 
-                // Brass Deflector & Charging Handle
                 const brassDeflector = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.018, 0.024), gunMat);
                 brassDeflector.position.set(0.027, 0.008, 0.04);
                 const chargingHandle = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.010, 0.022), receiverDarkMat);
                 chargingHandle.position.set(0, 0.024, recLen / 2 - 0.01);
 
-                // Ergonomic Pistol Grip & Trigger Guard
                 const pistolGrip = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.088, 0.042), polymerMat);
                 pistolGrip.position.set(0, -0.068, 0.075);
                 pistolGrip.rotation.x = -0.25;
                 const triggerGuard = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.026, 0.042), receiverDarkMat);
                 triggerGuard.position.set(0, -0.046, 0.036);
 
-                // Adjustable Buttstock
                 const stockLen = isBullpup ? 0.20 : 0.22;
                 const stockBody = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.084, stockLen), handguardMat);
                 stockBody.position.set(0, -0.014, recLen / 2 + stockLen / 2 - 0.015);
                 const buttPad = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.092, 0.018), receiverDarkMat);
                 buttPad.position.set(0, -0.014, recLen / 2 + stockLen - 0.01);
 
-                // Ventilated Handguard / Shroud
                 const hgLen = isSniper ? 0.30 : (isLMG ? 0.26 : (isSMG ? 0.14 : 0.22));
                 const handguard = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.048, hgLen), handguardMat);
                 handguard.position.set(0, 0.004, -(recLen / 2 + hgLen / 2 - 0.01));
 
-                // Top Picatinny Rail Spine + Individual Rail Teeth
                 const railSpan = recLen + hgLen - 0.03;
                 const railBase = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.008, railSpan), receiverDarkMat);
                 railBase.position.set(0, 0.032, -hgLen * 0.35);
@@ -2713,21 +2660,18 @@
                     weaponViewGroup.add(tooth);
                 }
 
-                // Side-Mounted AN/PEQ-15 Tactical Laser Designator
                 const peqBox = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.024, 0.076), tanFurnitureMat);
                 peqBox.position.set(0.032, 0.012, -(recLen / 2 + hgLen * 0.62));
                 const peqLens = new THREE.Mesh(new THREE.CircleGeometry(0.005, 10), laserMat);
                 peqLens.position.set(0.032, 0.012, -(recLen / 2 + hgLen * 0.62 + 0.039));
                 weaponViewGroup.add(peqBox, peqLens);
 
-                // Vertical Tactical Foregrip (except Snipers)
                 if (!isSniper) {
                     const foregrip = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.017, 0.078, 12), polymerMat);
                     foregrip.position.set(0, -0.056, -(recLen / 2 + hgLen * 0.48));
                     weaponViewGroup.add(foregrip);
                 }
 
-                // Magazine / LMG Box + Linked Brass Belt
                 if (isLMG) {
                     const ammoBox = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.115, 0.10), handguardMat);
                     ammoBox.position.set(-0.022, -0.088, -0.04);
@@ -2748,7 +2692,6 @@
                     weaponViewGroup.add(mag);
                 }
 
-                // Heavy Fluted Barrel & Compensator / Suppressor
                 const barrelLen = isSniper ? 0.30 : (isLMG ? 0.24 : (isSMG ? 0.11 : 0.16));
                 const barrelStartZ = -(recLen / 2 + hgLen - 0.01);
                 const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.012, barrelLen, 14), gunMat);
@@ -2765,7 +2708,6 @@
                 muzzleDevice.position.set(0, 0.008, barrelStartZ - barrelLen - muzzleLen * 0.42);
                 barrelTipZ = muzzleDevice.position.z - muzzleLen * 0.52;
 
-                // Attach Hollow See-Through Optical Sight (ACOG Scope or EOTech Holographic)
                 const opticAlignment = attachLookThroughOptic(weaponViewGroup, spec.sight, 0.038, 0.01);
 
                 weaponViewGroup.add(
@@ -2777,7 +2719,6 @@
                 weaponViewGroup.userData.adsZ = opticAlignment.adsZ;
             }
 
-            // Muzzle Flash Mesh & Dynamic PointLight
             const flashGeo = new THREE.OctahedronGeometry(0.042, 0);
             const flashMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.9 });
             muzzleFlashMesh = new THREE.Mesh(flashGeo, flashMat);
@@ -2846,7 +2787,6 @@
             });
             const gunMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.75, roughness: 0.3 });
 
-            // Legs
             const legGeo = new THREE.BoxGeometry(0.18, 0.78, 0.20);
             const legL = new THREE.Mesh(legGeo, camoMat);
             legL.position.set(-0.13, 0.39, 0);
@@ -2855,7 +2795,6 @@
             legR.position.set(0.13, 0.39, 0);
             legR.castShadow = true;
 
-            // Armored Torso & Backpack
             const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.64, 0.28), vestMat);
             torso.position.set(0, 1.08, 0);
             torso.castShadow = true;
@@ -2863,7 +2802,6 @@
             const pack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.44, 0.16), camoMat);
             pack.position.set(0, 1.12, -0.20);
 
-            // Arms & Carbine
             const armL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.54, 0.15), camoMat);
             armL.position.set(-0.31, 1.10, 0.12);
             armL.rotation.x = -0.65;
@@ -2874,7 +2812,6 @@
             const rifle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.10, 0.62), gunMat);
             rifle.position.set(0.14, 1.16, 0.34);
 
-            // Tactical Helmet & Glowing Visor
             const headMesh = new THREE.Group();
             headMesh.position.set(0, 1.56, 0);
             const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.30), vestMat);
@@ -3560,7 +3497,6 @@
             clearAllBots();
             const gs = window.gameState;
 
-            // Strict Real-Players-Only guarantee for 1v1 and 2v2 PeerJS modes
             if (gs.is1v1Duel) {
                 return;
             }
@@ -3703,7 +3639,6 @@
 
         function updateBots(dt) {
             if (!window.gameState.inMatch || window.gameState.roundEnded) return;
-            // In 2v2 Wingman with a real PeerJS partner, only the Host runs authoritative bot AI
             if (window.gameState.is1v1Duel && !window.gameState.isDuelHost && window.gameState.duelConn) return;
             if (adminCheats.freezeBots) return;
 
@@ -3725,7 +3660,6 @@
                     continue;
                 }
 
-                // Find nearest opposing target (local player, remote peers, or enemy bots)
                 let targetPos = null;
                 let targetBot = null;
                 let targetRemotePeer = null;
@@ -3778,7 +3712,6 @@
                     bot.yaw = Math.atan2(dx, dz);
                     bot.mesh.rotation.y = bot.yaw;
 
-                    // Strafe slightly while firing
                     if (bestDist > 6.5) {
                         const moveSpeed = 2.6;
                         bot.pos.x += Math.sin(bot.yaw) * moveSpeed * dt;
@@ -3838,7 +3771,6 @@
                                 bot.legR.rotation.x = -Math.sin(bot.walkPhase) * 0.55;
                             }
 
-                            // Smash wooden barricades blocking bot path
                             for (let bIdx = 0; bIdx < barricades.length; bIdx++) {
                                 const bar = barricades[bIdx];
                                 if (!bar.destroyed && !bar.isCastle && Math.abs(bot.pos.y - bar.y) < 1.2) {
@@ -3851,7 +3783,6 @@
                     }
                 }
 
-                // Vertical gravity & staircase snapping for bots
                 const groundY = getGroundHeightAt(bot.pos.x, bot.pos.z, bot.pos.y);
                 if (bot.pos.y > groundY + 0.05) {
                     bot.velY -= 18 * dt;
@@ -4606,13 +4537,18 @@
         // =====================================================================
         // MATCH FLOW, SPECTATE SYSTEM, VICTORY CHECKS & HUD UPDATES
         // =====================================================================
+        let lastPointerLockAttempt = 0;
         window.requestSafePointerLock = function () {
             if (!window.gameState.inMatch || window.gameState.roundEnded || !player.alive) return;
             const adminOpen = !document.getElementById('admin-panel').classList.contains('hidden');
             if (adminOpen) return;
+            const now = performance.now();
+            if (now - lastPointerLockAttempt < 250) return;
+            lastPointerLockAttempt = now;
             try {
                 if (document.pointerLockElement !== canvas) {
-                    canvas.requestPointerLock();
+                    const p = canvas.requestPointerLock();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
                 }
             } catch (e) {}
         };
@@ -4798,7 +4734,6 @@
 
             buildMapEnvironment(gs.selectedMap);
 
-            // Reset player loadout, custom HP, weapon rules & distinct teammate spawn location
             const customHp = gs.is1v1Duel ? (gs.duelConfig.startingHp || 100) : 100;
             player.alive = true;
             player.maxHp = customHp;
@@ -5093,7 +5028,7 @@
         }
 
         // =====================================================================
-        // INPUT HANDLING (WASD, LEAN Q/E, CROUCH C, [1]+[2] ADMIN, KEYBINDS)
+        // INPUT HANDLING (WASD, LEAN Q/E, CROUCH C, [8]+[9] ADMIN, KEYBINDS)
         // =====================================================================
         const pressedKeys = new Set();
         let listeningKeybindAction = null;
@@ -5199,8 +5134,8 @@
 
             pressedKeys.add(e.code);
 
-            // Simultaneous [1] + [2] Shortcut -> Toggle Tactical Admin Console
-            if ((pressedKeys.has('Digit1') && pressedKeys.has('Digit2')) || (pressedKeys.has('Numpad1') && pressedKeys.has('Numpad2'))) {
+            // Simultaneous [8] + [9] Shortcut -> Toggle Tactical Admin Console
+            if ((pressedKeys.has('Digit8') && pressedKeys.has('Digit9')) || (pressedKeys.has('Numpad8') && pressedKeys.has('Numpad9'))) {
                 e.preventDefault();
                 window.toggleAdminPanel();
                 return;
@@ -5299,12 +5234,84 @@
         // =====================================================================
         // MAIN 60FPS SIMULATION & RENDER LOOP
         // =====================================================================
-        let lastTime = performance.now();
-        let duelPoseTimer = 0;
+        let poseSyncTimer = 0;
 
-        function updatePlayerSimulation(dt) {
-            if (!window.gameState.inMatch || window.gameState.roundEnded) return;
+        function getRoomCallout(x, z, floorNum) {
+            if (window.gameState.selectedMap === 'clubhouse') {
+                if (Math.abs(x) > 16 || z < -12.2 || z > 11.2) return 'EXTERIOR COMPOUND';
+                if (floorNum === 2) {
+                    if (x < -4) return '2F LOGISTICS / GYM';
+                    if (z < -1) return '2F CCTV & CASH ROOM';
+                    return '2F LOUNGE MEZZANINE';
+                }
+                if (x < -4) return '1F BIKER GARAGE';
+                if (z < -1.2) return '1F STAGE (BOMB A)';
+                return '1F NEON BAR & POOL';
+            } else {
+                if (Math.abs(x) > 13.2 || Math.abs(z) > 11.2) return 'EXTERIOR GROUNDS';
+                if (floorNum === 2) {
+                    if (z < 0) return '2F KIDS DORMS (BOMB B)';
+                    return '2F MASTER BEDROOM';
+                }
+                if (z < 0) return '1F KITCHEN & MEETING (BOMB A)';
+                return '1F DINING & LOBBY';
+            }
+        }
 
+        function updateSimulation(dt) {
+            const gs = window.gameState;
+
+            // Update muzzle flash & shell casings
+            if (muzzleFlashTimer > 0) {
+                muzzleFlashTimer -= dt;
+                if (muzzleFlashTimer <= 0) {
+                    if (muzzleFlashMesh) muzzleFlashMesh.visible = false;
+                    if (muzzleFlashLight) muzzleFlashLight.intensity = 0;
+                }
+            }
+
+            for (let i = shellCasings.length - 1; i >= 0; i--) {
+                const sc = shellCasings[i];
+                sc.life -= dt;
+                sc.vel.y -= 9.8 * dt;
+                sc.mesh.position.addScaledVector(sc.vel, dt);
+                sc.mesh.rotation.x += 12 * dt;
+                sc.mesh.rotation.z += 9 * dt;
+                if (sc.life <= 0) {
+                    scene.remove(sc.mesh);
+                    shellCasings.splice(i, 1);
+                }
+            }
+
+            for (let i = tracerEffects.length - 1; i >= 0; i--) {
+                const tr = tracerEffects[i];
+                tr.life -= dt;
+                tr.mat.opacity = Math.max(0, tr.life / 0.14);
+                if (tr.life <= 0) {
+                    scene.remove(tr.mesh);
+                    tracerEffects.splice(i, 1);
+                }
+            }
+
+            for (let i = debrisParticles.length - 1; i >= 0; i--) {
+                const dp = debrisParticles[i];
+                dp.life -= dt;
+                dp.vel.y -= 12 * dt;
+                dp.mesh.position.addScaledVector(dp.vel, dt);
+                dp.mesh.rotation.x += 6 * dt;
+                dp.mesh.rotation.y += 6 * dt;
+                if (dp.life <= 0) {
+                    scene.remove(dp.mesh);
+                    debrisParticles.splice(i, 1);
+                }
+            }
+
+            // Troll effect decay
+            if (window.trollEffectsState.flashAlpha > 0) {
+                window.trollEffectsState.flashAlpha = Math.max(0, window.trollEffectsState.flashAlpha - dt * 0.45);
+                const flash = document.getElementById('troll-flash-overlay');
+                if (flash) flash.style.opacity = String(window.trollEffectsState.flashAlpha);
+            }
             if (window.trollEffectsState.invertTimer > 0) {
                 window.trollEffectsState.invertTimer = Math.max(0, window.trollEffectsState.invertTimer - dt);
                 if (window.trollEffectsState.invertTimer <= 0) {
@@ -5312,241 +5319,238 @@
                     if (banner) banner.classList.add('hidden');
                 }
             }
-            if (window.trollEffectsState.flashAlpha > 0) {
-                window.trollEffectsState.flashAlpha = Math.max(0, window.trollEffectsState.flashAlpha - dt * 0.45);
-                const flash = document.getElementById('troll-flash-overlay');
-                if (flash) flash.style.opacity = String(window.trollEffectsState.flashAlpha);
+
+            // Ambient showcase orbit when in Tactical Hub
+            if (!gs.inMatch) {
+                weaponViewGroup.visible = false;
+                const t = performance.now() * 0.00022;
+                const radius = 29;
+                camera.position.set(Math.sin(t) * radius, 13.5, Math.cos(t) * radius);
+                camera.lookAt(0, 2.6, 0);
+                return;
             }
 
+            // Spectator camera when player is eliminated
             if (!player.alive) {
+                weaponViewGroup.visible = false;
                 const allies = getLivingAllies();
-                const target = allies[window.gameState.spectateIndex % Math.max(1, allies.length)];
+                const target = allies[gs.spectateIndex % Math.max(1, allies.length)];
                 if (target) {
-                    if (window.gameState.spectateFirstPerson) {
+                    if (gs.spectateFirstPerson) {
                         camera.position.set(target.pos.x, target.pos.y + 1.56, target.pos.z);
                         camera.rotation.set(0, target.yaw + Math.PI, 0);
                     } else {
-                        const backX = target.pos.x - Math.sin(target.yaw) * 2.8;
-                        const backZ = target.pos.z - Math.cos(target.yaw) * 2.8;
-                        camera.position.set(backX, target.pos.y + 2.2, backZ);
+                        const behindX = target.pos.x - Math.sin(target.yaw) * 2.8;
+                        const behindZ = target.pos.z - Math.cos(target.yaw) * 2.8;
+                        camera.position.set(behindX, target.pos.y + 2.2, behindZ);
                         camera.lookAt(target.pos.x, target.pos.y + 1.35, target.pos.z);
                     }
                 }
-                weaponViewGroup.visible = false;
+                updateBots(dt);
+                renderTacticalRadar();
                 return;
             }
 
             weaponViewGroup.visible = true;
+
+            if (player.fireCooldown > 0) {
+                player.fireCooldown = Math.max(0, player.fireCooldown - dt);
+            }
+
+            // Admin Spinbot & Aimbot Overrides
+            if (adminCheats.spinbot && !player.ads) {
+                player.yaw += 18 * dt;
+            }
+
+            let aimbotTargetLocked = false;
+            if (adminCheats.aimbot) {
+                let nearestHead = null;
+                let bestAngleDist = Infinity;
+                const candidates = [];
+
+                bots.forEach(b => {
+                    if (b.alive && b.side !== gs.playerSide) {
+                        candidates.push(b.pos.clone().add(new THREE.Vector3(0, 1.56, 0)));
+                    }
+                });
+                if (gs.is1v1Duel) {
+                    Object.values(gs.remotePlayers).forEach(rp => {
+                        if (rp.alive && rp.side !== gs.playerSide) {
+                            candidates.push(rp.pos.clone().add(new THREE.Vector3(0, 1.56, 0)));
+                        }
+                    });
+                }
+
+                candidates.forEach(headPos => {
+                    if (!hasLineOfSight(camera.position, headPos)) return;
+                    const d = camera.position.distanceTo(headPos);
+                    if (d < bestAngleDist) {
+                        bestAngleDist = d;
+                        nearestHead = headPos;
+                    }
+                });
+
+                if (nearestHead) {
+                    const diff = nearestHead.clone().sub(camera.position);
+                    const horiz = Math.hypot(diff.x, diff.z);
+                    player.yaw = Math.atan2(-diff.x, -diff.z);
+                    player.pitch = Math.atan2(diff.y, horiz);
+                    aimbotTargetLocked = true;
+                }
+            }
+
+            // Automatic Fire & Triggerbot
+            const activeSpec = player.activeSlot !== 3 ? window.WEAPON_DB[player.slots[player.activeSlot].weaponId] : null;
+            if (player.triggerHeld && activeSpec && activeSpec.auto) {
+                fireWeaponOrMelee(false);
+            } else if (adminCheats.autoFire && aimbotTargetLocked) {
+                fireWeaponOrMelee(false);
+            }
+
+            // Movement & Physics
             const kb = window.settings.keybinds;
             const invert = window.trollEffectsState.invertTimer > 0 ? -1 : 1;
-
             let moveForward = 0;
-            let moveRight = 0;
-            if (pressedKeys.has(kb.forward)) moveForward += 1;
-            if (pressedKeys.has(kb.backward)) moveForward -= 1;
-            if (pressedKeys.has(kb.right)) moveRight += 1;
-            if (pressedKeys.has(kb.left)) moveRight -= 1;
+            let moveStrafe = 0;
+            if (pressedKeys.has(kb.forward) || pressedKeys.has('ArrowUp')) moveForward += 1;
+            if (pressedKeys.has(kb.backward) || pressedKeys.has('ArrowDown')) moveForward -= 1;
+            if (pressedKeys.has(kb.right) || pressedKeys.has('ArrowRight')) moveStrafe += 1;
+            if (pressedKeys.has(kb.left) || pressedKeys.has('ArrowLeft')) moveStrafe -= 1;
 
             moveForward *= invert;
-            moveRight *= invert;
+            moveStrafe *= invert;
 
             const op = getActiveOperator();
-            let baseSpeed = 4.6 + (op.speed - 2) * 0.45;
-            if (player.crouching) baseSpeed *= 0.58;
-            if (player.ads) baseSpeed *= 0.68;
-            if (adminCheats.superSpeed) baseSpeed *= 2.2;
+            const opSpeedMult = 0.88 + op.speed * 0.08;
+            const cheatSpeedMult = adminCheats.superSpeed ? 2.2 : 1.0;
+            const crouchMult = player.crouching ? 0.56 : 1.0;
+            const adsSpeedMult = player.ads ? 0.72 : 1.0;
+            const moveSpeed = 5.4 * opSpeedMult * cheatSpeedMult * crouchMult * adsSpeedMult;
 
             const forwardVec = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
             const rightVec = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
-            const moveVec = new THREE.Vector3()
+            const wishDir = new THREE.Vector3()
                 .addScaledVector(forwardVec, moveForward)
-                .addScaledVector(rightVec, moveRight);
-
-            if (moveVec.lengthSq() > 0.001) {
-                moveVec.normalize().multiplyScalar(baseSpeed);
-            }
+                .addScaledVector(rightVec, moveStrafe);
+            if (wishDir.lengthSq() > 0.001) wishDir.normalize();
 
             const eyeHeight = player.crouching ? 1.05 : 1.72;
 
             if (adminCheats.flyMode) {
-                player.pos.addScaledVector(moveVec, dt);
-                if (pressedKeys.has(kb.vault)) player.pos.y += baseSpeed * dt;
-                if (pressedKeys.has(kb.crouch)) player.pos.y -= baseSpeed * dt;
+                player.pos.addScaledVector(wishDir, moveSpeed * 1.4 * dt);
+                if (pressedKeys.has(kb.vault)) player.pos.y += moveSpeed * dt;
+                if (pressedKeys.has(kb.crouch)) player.pos.y -= moveSpeed * dt;
+                player.vel.y = 0;
             } else {
-                player.pos.x += moveVec.x * dt;
-                player.pos.z += moveVec.z * dt;
+                player.pos.x += wishDir.x * moveSpeed * dt;
+                player.pos.z += wishDir.z * moveSpeed * dt;
 
-                const feetY = player.pos.y - eyeHeight;
-                resolveHorizontalCollisions(player.pos, feetY, eyeHeight, 0.34);
-
-                const groundY = getGroundHeightAt(player.pos.x, player.pos.z, feetY);
-                const gravity = adminCheats.lowGravity ? 6.8 : 19.5;
-                player.vel.y -= gravity * dt;
+                const grav = adminCheats.lowGravity ? 7.5 : 19.5;
+                player.vel.y -= grav * dt;
                 player.pos.y += player.vel.y * dt;
 
-                if (player.pos.y - eyeHeight <= groundY) {
+                const feetY = player.pos.y - eyeHeight;
+                const groundY = getGroundHeightAt(player.pos.x, player.pos.z, feetY);
+
+                if (player.pos.y - eyeHeight <= groundY + 0.04 && player.vel.y <= 0) {
                     player.pos.y = groundY + eyeHeight;
                     player.vel.y = 0;
                     player.grounded = true;
                 } else {
                     player.grounded = false;
                 }
+
+                resolveHorizontalCollisions(player.pos, player.pos.y - eyeHeight, eyeHeight, 0.34);
             }
 
-            if (adminCheats.spinbot) {
-                player.yaw += 18 * dt;
-            }
-
-            // Aimbot Head-Lock & Auto-Triggerbot
-            if (adminCheats.aimbot) {
-                let bestHead = null;
-                let bestDist = 45;
-                bots.forEach(b => {
-                    if (!b.alive || b.side === window.gameState.playerSide) return;
-                    const headPos = b.pos.clone().add(new THREE.Vector3(0, 1.56, 0));
-                    if (hasLineOfSight(camera.position, headPos)) {
-                        const d = camera.position.distanceTo(headPos);
-                        if (d < bestDist) { bestDist = d; bestHead = headPos; }
-                    }
-                });
-                if (window.gameState.is1v1Duel) {
-                    Object.values(window.gameState.remotePlayers).forEach(rp => {
-                        if (!rp.alive || rp.side === window.gameState.playerSide) return;
-                        const headPos = rp.pos.clone().add(new THREE.Vector3(0, 1.56, 0));
-                        if (hasLineOfSight(camera.position, headPos)) {
-                            const d = camera.position.distanceTo(headPos);
-                            if (d < bestDist) { bestDist = d; bestHead = headPos; }
-                        }
-                    });
-                }
-                if (bestHead) {
-                    const dir = bestHead.sub(camera.position).normalize();
-                    player.yaw = Math.atan2(-dir.x, -dir.z);
-                    player.pitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.98, 0.98));
-                    if (adminCheats.autoFire) fireWeaponOrMelee(false);
-                }
-            } else if (adminCheats.autoFire) {
-                const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
-                const ray = new THREE.Raycaster(camera.position, fwd, 0.2, 50);
-                for (let i = 0; i < bots.length; i++) {
-                    const b = bots[i];
-                    if (b.alive && b.side !== window.gameState.playerSide && ray.intersectObject(b.mesh, true).length > 0) {
-                        fireWeaponOrMelee(false);
-                        break;
-                    }
-                }
-            }
-
-            // Weapon Cooldown & Automatic Fire
-            if (player.fireCooldown > 0) {
-                player.fireCooldown = Math.max(0, player.fireCooldown - dt);
-            }
-            if (player.triggerHeld && player.activeSlot !== 3) {
-                const spec = window.WEAPON_DB[player.slots[player.activeSlot].weaponId];
-                if (spec && spec.auto && player.fireCooldown <= 0) {
-                    fireWeaponOrMelee(false);
-                }
-            }
+            // Clamp inside map perimeter yard
+            player.pos.x = THREE.MathUtils.clamp(player.pos.x, -26, 26);
+            player.pos.z = THREE.MathUtils.clamp(player.pos.z, -24, 24);
 
             // Smooth Lean & Camera Transform
-            player.leanCurrent = THREE.MathUtils.lerp(player.leanCurrent, player.leanTarget, Math.min(1, dt * 14));
-            const leanSideOffset = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw)).multiplyScalar(player.leanCurrent * 0.36);
-
-            camera.position.copy(player.pos).add(leanSideOffset);
+            player.leanCurrent = THREE.MathUtils.lerp(player.leanCurrent, player.leanTarget, Math.min(1, dt * 12));
+            const leanOffset = player.leanCurrent * 0.32;
+            camera.position.set(
+                player.pos.x + Math.cos(player.yaw) * leanOffset,
+                player.pos.y - Math.abs(player.leanCurrent) * 0.06,
+                player.pos.z - Math.sin(player.yaw) * leanOffset
+            );
             camera.rotation.y = player.yaw;
             camera.rotation.x = player.pitch;
-            camera.rotation.z = -player.leanCurrent * 0.14;
+            camera.rotation.z = -player.leanCurrent * 0.16;
 
-            // Dynamic ADS FOV & First-Person Viewmodel Positioning
-            const activeSpec = player.activeSlot !== 3 ? window.WEAPON_DB[player.slots[player.activeSlot].weaponId] : null;
-            const adsZoomFov = activeSpec && activeSpec.sight === 'ACOG' ? window.settings.fov * 0.56 : window.settings.fov * 0.78;
-            const targetFov = player.ads ? adsZoomFov : window.settings.fov;
-            camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, Math.min(1, dt * 14));
-            camera.updateProjectionMatrix();
-
-            weaponKickBack = THREE.MathUtils.lerp(weaponKickBack, 0, Math.min(1, dt * 16));
-            weaponKickPitch = THREE.MathUtils.lerp(weaponKickPitch, 0, Math.min(1, dt * 16));
-
-            const adsTargetY = weaponViewGroup.userData.adsY !== undefined ? weaponViewGroup.userData.adsY : -0.076;
-            const adsTargetZ = weaponViewGroup.userData.adsZ !== undefined ? weaponViewGroup.userData.adsZ : -0.22;
-            const targetX = player.ads ? 0.0 : 0.21;
-            const targetY = player.ads ? adsTargetY : -0.20;
-            const targetZ = (player.ads ? adsTargetZ : -0.34) + weaponKickBack;
-
-            weaponViewGroup.position.x = THREE.MathUtils.lerp(weaponViewGroup.position.x, targetX, Math.min(1, dt * 16));
-            weaponViewGroup.position.y = THREE.MathUtils.lerp(weaponViewGroup.position.y, targetY, Math.min(1, dt * 16));
-            weaponViewGroup.position.z = THREE.MathUtils.lerp(weaponViewGroup.position.z, targetZ, Math.min(1, dt * 16));
-            weaponViewGroup.rotation.x = player.reloading ? -0.45 : weaponKickPitch;
-
-            // Contextual Interaction Prompts & Floor Callouts
-            const promptEl = document.getElementById('interaction-prompt');
-            const floorEl = document.getElementById('hud-floor-indicator');
-            const radarTag = document.getElementById('radar-floor-tag');
             const leanBadge = document.getElementById('hud-lean-badge');
-
             if (leanBadge) {
                 leanBadge.classList.toggle('hidden', player.leanTarget === 0);
                 leanBadge.textContent = player.leanTarget < 0 ? 'LEAN L' : 'LEAN R';
             }
 
-            const feetY = player.pos.y - eyeHeight;
-            const onSecondFloor = feetY > 2.6;
-            const mapName = window.gameState.selectedMap;
-            if (floorEl && radarTag) {
-                radarTag.textContent = onSecondFloor ? '2F' : '1F';
-                if (mapName === 'clubhouse') {
-                    let roomCallout = 'CLUBHOUSE YARD';
-                    if (player.pos.x >= -16 && player.pos.x <= 15 && player.pos.z >= -12 && player.pos.z <= 11) {
-                        if (onSecondFloor) {
-                            if (player.pos.x < -4) roomCallout = '2F WEST GARAGE CATWALK';
-                            else if (player.pos.z < -4.5) roomCallout = '2F CASH & CCTV SERVER';
-                            else roomCallout = '2F EAST MEZZANINE LOUNGE';
-                        } else {
-                            if (player.pos.x < -4) roomCallout = '1F BIKER GARAGE';
-                            else if (player.pos.z < -1.2) roomCallout = '1F CONCERT STAGE';
-                            else roomCallout = '1F NEON BAR & POOL';
-                        }
-                    }
-                    floorEl.textContent = roomCallout;
-                } else {
-                    floorEl.textContent = onSecondFloor ? '2F DORMS & ARMORY' : '1F LOBBY & KITCHEN';
-                }
+            // Smooth ADS FOV & Viewmodel Alignment
+            const targetFov = player.ads
+                ? (activeSpec && activeSpec.sight === 'ACOG' ? window.settings.fov * 0.56 : window.settings.fov * 0.76)
+                : window.settings.fov;
+            if (Math.abs(camera.fov - targetFov) > 0.05) {
+                camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, Math.min(1, dt * 14));
+                camera.updateProjectionMatrix();
             }
 
+            weaponKickBack = THREE.MathUtils.lerp(weaponKickBack, 0, Math.min(1, dt * 16));
+            weaponKickPitch = THREE.MathUtils.lerp(weaponKickPitch, 0, Math.min(1, dt * 16));
+
+            const targetGunX = player.ads ? 0.0 : 0.21;
+            const targetGunY = player.ads ? (weaponViewGroup.userData.adsY ?? -0.076) : -0.20;
+            const targetGunZ = (player.ads ? (weaponViewGroup.userData.adsZ ?? -0.22) : -0.34) + weaponKickBack;
+
+            weaponViewGroup.position.x = THREE.MathUtils.lerp(weaponViewGroup.position.x, targetGunX, Math.min(1, dt * 16));
+            weaponViewGroup.position.y = THREE.MathUtils.lerp(weaponViewGroup.position.y, targetGunY, Math.min(1, dt * 16));
+            weaponViewGroup.position.z = THREE.MathUtils.lerp(weaponViewGroup.position.z, targetGunZ, Math.min(1, dt * 18));
+            weaponViewGroup.rotation.x = weaponKickPitch + (player.reloading ? -0.45 : 0);
+
+            // Proximity Barricade Interaction Prompt
+            const promptEl = document.getElementById('interaction-prompt');
             if (promptEl) {
-                let promptText = '';
+                const feetY = player.pos.y - eyeHeight;
+                let promptMsg = '';
                 for (let i = 0; i < barricades.length; i++) {
                     const b = barricades[i];
-                    if (Math.abs(feetY - b.y) > 1.4) continue;
-                    const dist = Math.hypot(player.pos.x - b.x, player.pos.z - b.z);
-                    if (dist < 2.2) {
+                    if (Math.abs(feetY - b.y) > 1.35) continue;
+                    const d = Math.hypot(player.pos.x - b.x, player.pos.z - b.z);
+                    if (d < 2.1) {
                         if (!b.destroyed) {
-                            promptText = `[SPACE] Vault / [V] Melee ${b.isCastle ? 'Armor Panel' : 'Barricade'} (${b.label})`;
-                        } else if (window.gameState.playerSide === 'DEF') {
-                            promptText = `[F] Deploy Wooden Barricade (${b.label})`;
+                            promptMsg = `[SPACE] Vault / [V] Melee ${b.label}`;
+                            break;
+                        } else if (gs.playerSide === 'DEF') {
+                            promptMsg = `[F] Reinforce Barricade (${b.label})`;
+                            break;
                         }
-                        break;
                     }
                 }
-                if (promptText) {
-                    promptEl.textContent = promptText;
+                if (promptMsg) {
+                    promptEl.textContent = promptMsg;
                     promptEl.classList.remove('hidden');
                 } else {
                     promptEl.classList.add('hidden');
                 }
             }
 
-            // Sync PeerJS 1v1 / 2v2 Pose & Host Bot States
-            if (window.gameState.is1v1Duel) {
-                duelPoseTimer += dt;
-                if (duelPoseTimer >= 0.05) {
-                    duelPoseTimer = 0;
+            // Floor & Room Callout HUD
+            const floorNum = (player.pos.y - eyeHeight) >= 3.2 ? 2 : 1;
+            const floorTag = document.getElementById('radar-floor-tag');
+            const floorInd = document.getElementById('hud-floor-indicator');
+            if (floorTag) floorTag.textContent = `${floorNum}F`;
+            if (floorInd) floorInd.textContent = getRoomCallout(player.pos.x, player.pos.z, floorNum);
+
+            // Sync pose to PeerJS peers (~25Hz)
+            if (gs.is1v1Duel) {
+                poseSyncTimer -= dt;
+                if (poseSyncTimer <= 0) {
+                    poseSyncTimer = 0.04;
                     sendDuelPacket({
                         type: 'pose',
-                        peerId: window.gameState.peer ? window.gameState.peer.id : 'local',
+                        peerId: gs.peer ? gs.peer.id : 'local',
                         name: op.name,
                         opId: op.id,
-                        side: window.gameState.playerSide,
+                        side: gs.playerSide,
                         alive: player.alive,
                         hp: player.hp,
                         x: player.pos.x,
@@ -5556,79 +5560,34 @@
                     });
                 }
             }
+
+            updateBots(dt);
+            renderTacticalRadar();
         }
 
-        function updateTransientFX(dt) {
-            if (muzzleFlashTimer > 0) {
-                muzzleFlashTimer -= dt;
-                if (muzzleFlashTimer <= 0) {
-                    if (muzzleFlashMesh) muzzleFlashMesh.visible = false;
-                    if (muzzleFlashLight) muzzleFlashLight.intensity = 0;
-                }
-            }
-
-            for (let i = tracerEffects.length - 1; i >= 0; i--) {
-                const t = tracerEffects[i];
-                t.life -= dt;
-                t.mat.opacity = Math.max(0, t.life / 0.14);
-                if (t.life <= 0) {
-                    scene.remove(t.mesh);
-                    tracerEffects.splice(i, 1);
-                }
-            }
-
-            for (let i = shellCasings.length - 1; i >= 0; i--) {
-                const s = shellCasings[i];
-                s.life -= dt;
-                s.vel.y -= 9.8 * dt;
-                s.mesh.position.addScaledVector(s.vel, dt);
-                s.mesh.rotation.x += 18 * dt;
-                s.mesh.rotation.z += 14 * dt;
-                if (s.life <= 0) {
-                    scene.remove(s.mesh);
-                    shellCasings.splice(i, 1);
-                }
-            }
-
-            for (let i = debrisParticles.length - 1; i >= 0; i--) {
-                const d = debrisParticles[i];
-                d.life -= dt;
-                d.vel.y -= 14 * dt;
-                d.mesh.position.addScaledVector(d.vel, dt);
-                d.mesh.rotation.x += 8 * dt;
-                d.mesh.rotation.y += 6 * dt;
-                if (d.life <= 0) {
-                    scene.remove(d.mesh);
-                    debrisParticles.splice(i, 1);
-                }
-            }
-        }
-
+        let lastFrameTime = performance.now();
         function animate(now) {
             requestAnimationFrame(animate);
-            const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-            lastTime = now;
-
-            if (!window.gameState.inMatch) {
-                // Smooth Hub Background Flyover Preview
-                const t = now * 0.00022;
-                camera.position.set(Math.sin(t) * 23, 12.5, Math.cos(t) * 23);
-                camera.lookAt(0, 2.5, 0);
-                weaponViewGroup.visible = false;
-            } else {
-                updatePlayerSimulation(dt);
-                updateBots(dt);
-                renderTacticalRadar();
-            }
-
-            updateTransientFX(dt);
+            const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+            lastFrameTime = now;
+            updateSimulation(dt);
             renderer.render(scene, camera);
         }
 
-        // Initialize Default Map & Start Render Loop
-        syncViewportDimensions();
-        buildMapEnvironment(window.gameState.selectedMap);
-        requestAnimationFrame(animate);
+        window.addEventListener('load', () => {
+            syncViewportDimensions();
+            buildMapEnvironment(window.gameState.selectedMap);
+            window.updateHubUI();
+            requestAnimationFrame(animate);
+        });
+
+        // Immediate initialization in case DOMContentLoaded/load already fired
+        if (document.readyState === 'complete') {
+            syncViewportDimensions();
+            buildMapEnvironment(window.gameState.selectedMap);
+            window.updateHubUI();
+            requestAnimationFrame(animate);
+        }
     })();
     </script>
 </body>
