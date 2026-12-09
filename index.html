@@ -969,11 +969,26 @@
         window.switchDuelLobbySide = function () {
             const gs = window.gameState;
             const nextSide = gs.playerSide === 'ATK' ? 'DEF' : 'ATK';
-            window.selectSide(nextSide);
-            if (gs.isDuelHost && window.engineHooks.rebalanceHostRoster) {
-                window.engineHooks.rebalanceHostRoster();
-            } else if (window.engineHooks.syncHelloToPeers) {
-                window.engineHooks.syncHelloToPeers();
+            const myId = gs.peer && gs.peer.id ? gs.peer.id : 'local';
+
+            if (gs.isDuelHost || gs.peerConns.length > 0 || !gs.duelConn) {
+                window.selectSide(nextSide);
+                if (window.engineHooks.swapHostToSide) {
+                    window.engineHooks.swapHostToSide(nextSide);
+                } else if (window.engineHooks.rebalanceHostRoster) {
+                    window.engineHooks.rebalanceHostRoster();
+                }
+            } else if (gs.duelConn && gs.duelConn.open) {
+                window.selectSide(nextSide);
+                try {
+                    gs.duelConn.send({
+                        type: 'request_side_switch',
+                        peerId: myId,
+                        desiredSide: nextSide
+                    });
+                } catch (e) {}
+            } else {
+                window.selectSide(nextSide);
             }
             window.renderDuelLobbyUI();
         };
@@ -1524,6 +1539,9 @@
                     || window.OPERATORS.find(o => o.side === side);
                 if (firstOnSide) window.gameState.selectedOpId = firstOnSide.id;
             }
+            if (window.engineHooks.onLocalLobbyProfileChanged) {
+                window.engineHooks.onLocalLobbyProfileChanged();
+            }
             window.updateHubUI();
         };
 
@@ -1532,6 +1550,9 @@
             if (!op) return;
             window.gameState.playerSide = op.side;
             window.gameState.selectedOpId = op.id;
+            if (window.engineHooks.onLocalLobbyProfileChanged) {
+                window.engineHooks.onLocalLobbyProfileChanged();
+            }
             window.updateHubUI();
         };
 
@@ -3283,17 +3304,18 @@
             if (window.gameState.is1v1Duel) {
                 Object.values(window.gameState.remotePlayers).forEach(rp => {
                     if (!rp.alive || rp.side === window.gameState.playerSide) return;
+                    if (rp.mesh) rp.mesh.updateMatrixWorld(true);
                     const oppBox = {
-                        minX: rp.pos.x - 0.35, maxX: rp.pos.x + 0.35,
-                        minY: rp.pos.y, maxY: rp.pos.y + 1.75,
-                        minZ: rp.pos.z - 0.35, maxZ: rp.pos.z + 0.35
+                        minX: rp.pos.x - 0.38, maxX: rp.pos.x + 0.38,
+                        minY: rp.pos.y, maxY: rp.pos.y + 1.78,
+                        minZ: rp.pos.z - 0.38, maxZ: rp.pos.z + 0.38
                     };
                     const hitOppT = rayIntersectsBox(origin, fwd, oppBox, bestRemoteDist);
                     if (hitOppT !== null) {
                         bestRemoteDist = hitOppT;
                         bestRemotePeer = rp;
                         const hitY = origin.y + fwd.y * hitOppT;
-                        remoteHeadshot = hitY >= rp.pos.y + 1.40 || adminCheats.oneShotKill;
+                        remoteHeadshot = hitY >= rp.pos.y + 1.38 || adminCheats.oneShotKill;
                     }
                 });
             }
@@ -3302,9 +3324,13 @@
             const endPoint = origin.clone().addScaledVector(fwd, finalHitDist);
             const muzzleWorld = new THREE.Vector3();
             weaponViewGroup.getWorldPosition(muzzleWorld);
+            const myOp = getActiveOperator();
+            const myPeerId = window.gameState.peer ? window.gameState.peer.id : 'local';
             createTracerBeam(muzzleWorld, endPoint, window.gameState.playerSide === 'ATK' ? 0xfef08a : 0x38bdf8, 0.015);
             sendDuelPacket({
                 type: 'tracer',
+                peerId: myPeerId,
+                side: window.gameState.playerSide,
                 start: { x: muzzleWorld.x, y: muzzleWorld.y, z: muzzleWorld.z },
                 end: { x: endPoint.x, y: endPoint.y, z: endPoint.z }
             });
@@ -3318,10 +3344,11 @@
                     const dmg = remoteHeadshot ? 999 : spec.dmg;
                     sendDuelPacket({
                         type: 'hit_player',
+                        peerId: myPeerId,
                         targetId: bestRemotePeer.id,
                         dmg,
                         headshot: remoteHeadshot,
-                        weapon: spec.name
+                        weapon: `${myOp.name} [${remoteHeadshot ? spec.name + ' HS' : spec.name}]`
                     });
                     showHitmarker(remoteHeadshot);
                 }
@@ -3661,8 +3688,9 @@
             if (player.hp <= 0) {
                 player.alive = false;
                 player.ads = false;
+                const myPeerId = window.gameState.peer ? window.gameState.peer.id : 'local';
                 addKillfeedEntry('DOWN', `You were eliminated by ${attackerName}`, 'text-rose-400');
-                sendDuelPacket({ type: 'player_eliminated', killer: attackerName });
+                sendDuelPacket({ type: 'player_eliminated', peerId: myPeerId, killer: attackerName });
                 const deathScreen = document.getElementById('death-screen');
                 const killerText = document.getElementById('death-killer-text');
                 if (killerText) killerText.textContent = `Eliminated by ${attackerName}`;
@@ -3975,6 +4003,30 @@
         }
         window.engineHooks.rebalanceHostRoster = rebalanceHostRoster;
 
+        window.engineHooks.swapHostToSide = function (desiredSide) {
+            const gs = window.gameState;
+            if (!gs.isDuelHost) return;
+            const maxPerSide = gs.duelConfig.mode === '2v2' ? 2 : 1;
+            const sameSidePeers = Object.values(gs.remotePlayers).filter(rp => rp.side === desiredSide);
+            if (sameSidePeers.length >= maxPerSide) {
+                const swapTarget = sameSidePeers[sameSidePeers.length - 1];
+                swapTarget.side = desiredSide === 'ATK' ? 'DEF' : 'ATK';
+                ensureRemotePeerMesh(swapTarget.id, swapTarget.side, swapTarget.name, swapTarget.opId);
+            }
+            rebalanceHostRoster();
+        };
+
+        window.engineHooks.onLocalLobbyProfileChanged = function () {
+            const gs = window.gameState;
+            if (!gs.is1v1Duel && gs.peerConns.length === 0 && !gs.duelConn) return;
+            if (gs.isDuelHost) {
+                rebalanceHostRoster();
+            } else if (window.engineHooks.syncHelloToPeers) {
+                window.engineHooks.syncHelloToPeers();
+            }
+            window.renderDuelLobbyUI();
+        };
+
         function applyRosterSnapshotFromHost(roster, hostId) {
             const gs = window.gameState;
             const myId = gs.peer && gs.peer.id ? gs.peer.id : 'local';
@@ -3984,7 +4036,13 @@
                 if (entry.id === myId) {
                     gs.mySpawnSlot = entry.spawnSlot || 0;
                     if (entry.side && entry.side !== gs.playerSide) {
-                        window.selectSide(entry.side);
+                        gs.playerSide = entry.side;
+                        const currentOp = window.OPERATORS.find(o => o.id === gs.selectedOpId);
+                        if (!currentOp || currentOp.side !== entry.side) {
+                            const fallbackOp = window.OPERATORS.find(o => o.side === entry.side && gs.unlockedOps.has(o.id))
+                                || window.OPERATORS.find(o => o.side === entry.side);
+                            if (fallbackOp) gs.selectedOpId = fallbackOp.id;
+                        }
                     }
                 } else {
                     activePeerIds.add(entry.id);
@@ -4004,7 +4062,15 @@
             if (!window.Peer) return;
             const shortCode = 'R6-' + Math.random().toString(36).substring(2, 7).toUpperCase();
             try {
-                const peer = new window.Peer(shortCode);
+                const peer = new window.Peer(shortCode, {
+                    config: {
+                        iceServers: [
+                            { urls: 'stun:stun.l.google.com:19302' },
+                            { urls: 'stun:stun1.l.google.com:19302' },
+                            { urls: 'stun:stun2.l.google.com:19302' }
+                        ]
+                    }
+                });
                 window.gameState.peer = peer;
 
                 peer.on('open', id => {
@@ -4013,13 +4079,19 @@
                     window.renderDuelLobbyUI();
                 });
 
+                peer.on('disconnected', () => {
+                    try { peer.reconnect(); } catch (e) {}
+                });
+
                 peer.on('connection', conn => {
                     const maxOthers = window.gameState.duelConfig.mode === '2v2' ? 3 : 1;
                     if (window.gameState.peerConns.length >= maxOthers) {
-                        conn.on('open', () => {
+                        const sendFull = () => {
                             try { conn.send({ type: 'room_full', mode: window.gameState.duelConfig.mode }); } catch (e) {}
                             setTimeout(() => { try { conn.close(); } catch (e) {} }, 150);
-                        });
+                        };
+                        if (conn.open) sendFull();
+                        else conn.on('open', sendFull);
                         return;
                     }
                     window.gameState.isDuelHost = true;
@@ -4041,23 +4113,34 @@
             }
             gs.is1v1Duel = true;
 
-            conn.on('open', () => {
+            const handleConnOpen = () => {
                 const op = getActiveOperator();
-                conn.send({
-                    type: 'hello',
-                    peerId: gs.peer ? gs.peer.id : 'local',
-                    opName: op.name,
-                    opId: op.id,
-                    side: gs.playerSide,
-                    map: gs.selectedMap
-                });
+                try {
+                    conn.send({
+                        type: 'hello',
+                        peerId: gs.peer ? gs.peer.id : 'local',
+                        opName: op.name,
+                        opId: op.id,
+                        side: gs.playerSide,
+                        map: gs.selectedMap
+                    });
+                } catch (e) {}
+                if (gs.isDuelHost) {
+                    rebalanceHostRoster();
+                }
                 window.renderDuelLobbyUI();
                 window.updateHubUI();
-            });
+            };
+
+            if (conn.open) {
+                handleConnOpen();
+            } else {
+                conn.on('open', handleConnOpen);
+            }
 
             conn.on('data', data => {
                 if (!data || typeof data !== 'object') return;
-                const senderId = conn.peer || data.peerId || 'peer_1';
+                const senderId = data.peerId || conn.peer || 'peer_1';
 
                 if (data.type === 'room_full') {
                     const status = document.getElementById('duel-status-text');
@@ -4073,6 +4156,31 @@
                     }
                     window.renderDuelLobbyUI();
                     window.updateHubUI();
+                } else if (data.type === 'request_side_switch') {
+                    if (gs.isDuelHost) {
+                        const requester = gs.remotePlayers[senderId];
+                        if (requester && (data.desiredSide === 'ATK' || data.desiredSide === 'DEF')) {
+                            const maxPerSide = gs.duelConfig.mode === '2v2' ? 2 : 1;
+                            const othersOnDesired = Object.values(gs.remotePlayers).filter(
+                                rp => rp.id !== senderId && rp.side === data.desiredSide
+                            );
+                            const hostCountOnDesired = gs.playerSide === data.desiredSide ? 1 : 0;
+                            if (othersOnDesired.length + hostCountOnDesired >= maxPerSide) {
+                                if (othersOnDesired.length > 0) {
+                                    const swapPeer = othersOnDesired[0];
+                                    swapPeer.side = data.desiredSide === 'ATK' ? 'DEF' : 'ATK';
+                                    ensureRemotePeerMesh(swapPeer.id, swapPeer.side, swapPeer.name, swapPeer.opId);
+                                } else if (gs.playerSide === data.desiredSide) {
+                                    window.selectSide(data.desiredSide === 'ATK' ? 'DEF' : 'ATK');
+                                }
+                            }
+                            requester.side = data.desiredSide;
+                            ensureRemotePeerMesh(requester.id, requester.side, requester.name, requester.opId);
+                            rebalanceHostRoster();
+                            window.renderDuelLobbyUI();
+                            window.updateHubUI();
+                        }
+                    }
                 } else if (data.type === 'roster_sync') {
                     if (data.config) Object.assign(gs.duelConfig, data.config);
                     if (data.map && data.map !== gs.selectedMap && !gs.inMatch) {
@@ -4106,6 +4214,10 @@
                     }
                     window.toggleDuelModal(false);
                     window.deployIntoMatch(true);
+                } else if (data.type === 'request_next_round') {
+                    if (gs.isDuelHost && gs.roundEnded) {
+                        window.startNextRound();
+                    }
                 } else if (data.type === 'pose') {
                     const rp = ensureRemotePeerMesh(senderId, data.side || 'DEF', data.name, data.opId);
                     rp.alive = data.alive;
@@ -4215,7 +4327,7 @@
             if (window.gameState.isDuelHost) {
                 rebalanceHostRoster();
             } else {
-                sendDuelPacket({ type: 'map_change', map: mapId });
+                sendDuelPacket({ type: 'map_change', peerId: window.gameState.peer ? window.gameState.peer.id : 'local', map: mapId });
             }
         };
 
@@ -4225,6 +4337,7 @@
             } else {
                 sendDuelPacket({
                     type: 'config_sync',
+                    peerId: window.gameState.peer ? window.gameState.peer.id : 'local',
                     config: window.gameState.duelConfig,
                     map: window.gameState.selectedMap
                 });
@@ -4241,19 +4354,6 @@
                 opId: op.id,
                 side: gs.playerSide,
                 map: gs.selectedMap
-            });
-        };
-
-        window.engineHooks.syncHelloToPeers = function () {
-            const gs = window.gameState;
-            const op = getActiveOperator();
-            sendDuelPacket({
-                type: 'hello',
-                peerId: gs.peer ? gs.peer.id : 'local',
-                opName: op.name,
-                side: gs.playerSide,
-                map: gs.selectedMap,
-                config: gs.isDuelHost ? gs.duelConfig : null
             });
         };
 
@@ -4671,6 +4771,10 @@
                     window.toggleDuelModal(true);
                     return;
                 }
+                if (gs.isDuelHost || gs.peerConns.length > 0) {
+                    window.launch1v1MatchTogether();
+                    return;
+                }
             }
 
             if (!bypassUnlockCheck && !gs.unlockedOps.has(op.id)) {
@@ -4729,17 +4833,51 @@
             Object.values(gs.remotePlayers).forEach(rp => {
                 rp.alive = true;
                 rp.hp = customHp;
+                const rpSecond = rp.spawnSlot === 1;
+                const rpSpawn = rp.side === 'ATK'
+                    ? (rpSecond ? spawns.playerAtk2 : spawns.playerAtk)
+                    : (rpSecond ? spawns.playerDef2 : spawns.playerDef);
+                rp.pos.set(rpSpawn.x, 0, rpSpawn.z);
+                rp.yaw = rp.side === 'ATK' ? Math.PI : 0;
                 rp.mesh.visible = true;
-                rp.mesh.rotation.x = 0;
+                rp.mesh.position.copy(rp.pos);
+                rp.mesh.rotation.set(0, rp.yaw, 0);
             });
 
             spawnBotsForMatch();
             updateMatchHUD();
             window.requestSafePointerLock();
+
+            if (gs.is1v1Duel) {
+                sendDuelPacket({
+                    type: 'pose',
+                    peerId: gs.peer ? gs.peer.id : 'local',
+                    name: op.name,
+                    opId: op.id,
+                    side: gs.playerSide,
+                    alive: true,
+                    hp: player.hp,
+                    x: player.pos.x,
+                    y: player.pos.y - 1.72,
+                    z: player.pos.z,
+                    yaw: player.yaw + Math.PI
+                });
+            }
         };
 
         window.startNextRound = function () {
             const gs = window.gameState;
+            if (gs.is1v1Duel && !gs.isDuelHost && gs.duelConn && gs.duelConn.open) {
+                const reason = document.getElementById('round-end-reason');
+                if (reason) reason.textContent = '⏳ Requested next round — waiting for Host to launch...';
+                try {
+                    gs.duelConn.send({
+                        type: 'request_next_round',
+                        peerId: gs.peer ? gs.peer.id : 'local'
+                    });
+                } catch (e) {}
+                return;
+            }
             if (gs.is1v1Duel && gs.duelConfig.swapSides) {
                 if (gs.isDuelHost) {
                     window.selectSide(gs.playerSide === 'ATK' ? 'DEF' : 'ATK');
@@ -4765,11 +4903,6 @@
                         map: gs.selectedMap,
                         roster,
                         config: gs.duelConfig
-                    });
-                } else {
-                    window.selectSide(gs.playerSide === 'ATK' ? 'DEF' : 'ATK');
-                    Object.values(gs.remotePlayers).forEach(rp => {
-                        rp.side = rp.side === 'ATK' ? 'DEF' : 'ATK';
                     });
                 }
             } else if (gs.is1v1Duel && gs.isDuelHost) {
@@ -5412,6 +5545,7 @@
                         type: 'pose',
                         peerId: window.gameState.peer ? window.gameState.peer.id : 'local',
                         name: op.name,
+                        opId: op.id,
                         side: window.gameState.playerSide,
                         alive: player.alive,
                         hp: player.hp,
@@ -5420,22 +5554,6 @@
                         z: player.pos.z,
                         yaw: player.yaw + Math.PI
                     });
-                    if (window.gameState.isDuelHost && bots.length > 0) {
-                        sendDuelPacket({
-                            type: 'bots_sync',
-                            bots: bots.map(b => ({
-                                id: b.id,
-                                opId: b.op.id,
-                                side: b.side,
-                                alive: b.alive,
-                                hp: b.hp,
-                                x: b.pos.x,
-                                y: b.pos.y,
-                                z: b.pos.z,
-                                yaw: b.yaw
-                            }))
-                        });
-                    }
                 }
             }
         }
