@@ -698,9 +698,6 @@
                 </div>
             </div>
 
-            <!-- Top-Right: Tactical Killfeed, Admin Button & Return to Hub -->
-            <div class="flex flex-col items-end gap-2">
-                <div class="flex items-center gap-1.5">
             <!-- Top-Right: Tactical Killfeed & Return to Hub -->
             <div class="flex flex-col items-end gap-2">
                 <div class="flex items-center gap-1.5">
@@ -3582,6 +3579,7 @@
                     sendDuelPacket({
                         type: 'duel_hit',
                         targetId: closestPeer.id,
+                        senderName: getActiveOperator().name,
                         dmg,
                         headshot: peerHeadshot || window.adminCheats.oneShotKill,
                         weaponName: spec.name
@@ -3617,6 +3615,7 @@
                             sendDuelPacket({
                                 type: 'duel_hit',
                                 targetId: rp.id,
+                                senderName: getActiveOperator().name,
                                 dmg: 140,
                                 headshot: false,
                                 weaponName: spec.name + ' [HE]'
